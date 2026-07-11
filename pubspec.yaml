@@ -1,0 +1,57 @@
+name: silasez_mobile
+description: "Project Inotek Mobile"
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.8
+  google_fonts: ^6.2.1
+
+  # State Management
+  flutter_riverpod: ^2.6.1
+
+  # Routing
+  go_router: ^14.6.2
+
+  # Networking
+  dio: ^5.7.0
+  web_socket_channel: ^3.0.3
+  # Secure token storage
+  flutter_secure_storage: ^9.2.2
+
+  # Pilih foto profil dari galeri/kamera (dipakai fitur Upload Foto - Phase 3)
+  image_picker: ^1.1.2
+
+  # Peta OpenStreetMap untuk menandai lokasi Peternakan (Phase 4).
+  # Tidak pakai Google Maps supaya tidak butuh API key berbayar.
+  flutter_map: ^7.0.2
+  # Tipe LatLng yang dipakai flutter_map untuk koordinat marker.
+  latlong2: ^0.9.1
+
+  # Model serialization
+  json_annotation: ^4.9.0
+
+  # Logging (pengganti print())
+  logger: ^2.5.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+  flutter_lints: ^6.0.0
+
+  # Code generator untuk json_serializable
+  build_runner: ^2.4.13
+  json_serializable: ^6.9.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
