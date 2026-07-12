@@ -13,10 +13,7 @@ class EditProfileNotifier extends StateNotifier<RequestState<UserEntity>> {
 
   EditProfileNotifier(this._ref) : super(const RequestInitial());
 
-  Future<void> submit({
-    required String fullname,
-    String? phone,
-  }) async {
+  Future<void> submit({required String fullname, String? phone}) async {
     state = const RequestLoading();
     try {
       final repository = _ref.read(profileRepositoryProvider);
@@ -43,5 +40,5 @@ class EditProfileNotifier extends StateNotifier<RequestState<UserEntity>> {
 
 final editProfileNotifierProvider =
     StateNotifierProvider<EditProfileNotifier, RequestState<UserEntity>>((ref) {
-  return EditProfileNotifier(ref);
-});
+      return EditProfileNotifier(ref);
+    });

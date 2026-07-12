@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 /// auto-logout terjadi karena sesi habis, di mana tidak ada BuildContext
 /// yang valid untuk dipakai.
 final GlobalKey<ScaffoldMessengerState> rootScaffoldMessengerKey =
-GlobalKey<ScaffoldMessengerState>();
+    GlobalKey<ScaffoldMessengerState>();
 
 void showGlobalSnackBar(String message, {Color? backgroundColor}) {
   rootScaffoldMessengerKey.currentState?.showSnackBar(

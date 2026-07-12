@@ -15,11 +15,7 @@ class SiloFormPage extends ConsumerStatefulWidget {
   final String peternakanId;
   final SiloEntity? initialData;
 
-  const SiloFormPage({
-    super.key,
-    required this.peternakanId,
-    this.initialData,
-  });
+  const SiloFormPage({super.key, required this.peternakanId, this.initialData});
 
   @override
   ConsumerState<SiloFormPage> createState() => _SiloFormPageState();
@@ -35,9 +31,12 @@ class _SiloFormPageState extends ConsumerState<SiloFormPage> {
   @override
   void initState() {
     super.initState();
-    _namaController = TextEditingController(text: widget.initialData?.nama ?? '');
-    _kapasitasController =
-        TextEditingController(text: widget.initialData?.kapasitas.toString() ?? '');
+    _namaController = TextEditingController(
+      text: widget.initialData?.nama ?? '',
+    );
+    _kapasitasController = TextEditingController(
+      text: widget.initialData?.kapasitas.toString() ?? '',
+    );
   }
 
   @override
@@ -61,7 +60,9 @@ class _SiloFormPageState extends ConsumerState<SiloFormPage> {
   void _submit() {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    ref.read(siloFormNotifierProvider.notifier).submit(
+    ref
+        .read(siloFormNotifierProvider.notifier)
+        .submit(
           peternakanId: widget.peternakanId,
           existingId: widget.initialData?.id,
           nama: _namaController.text.trim(),
@@ -75,14 +76,21 @@ class _SiloFormPageState extends ConsumerState<SiloFormPage> {
       if (next is RequestSuccess<SiloEntity>) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_isEditing ? 'Silo berhasil diperbarui' : 'Silo berhasil ditambahkan'),
+            content: Text(
+              _isEditing
+                  ? 'Silo berhasil diperbarui'
+                  : 'Silo berhasil ditambahkan',
+            ),
             backgroundColor: AppColors.success,
           ),
         );
         context.pop(true);
       } else if (next is RequestFailure<SiloEntity>) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.message), backgroundColor: AppColors.error),
+          SnackBar(
+            content: Text(next.message),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     });

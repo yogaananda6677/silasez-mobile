@@ -58,8 +58,9 @@ class PeternakanListPage extends ConsumerWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    final errorMessage =
-        await ref.read(peternakanListNotifierProvider.notifier).delete(peternakan.id);
+    final errorMessage = await ref
+        .read(peternakanListNotifierProvider.notifier)
+        .delete(peternakan.id);
 
     if (!context.mounted) return;
 
@@ -92,14 +93,14 @@ class PeternakanListPage extends ConsumerWidget {
         child: const Icon(Icons.add),
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(peternakanListNotifierProvider.notifier).refresh(),
+        onRefresh: () =>
+            ref.read(peternakanListNotifierProvider.notifier).refresh(),
         child: AsyncStateView<List<PeternakanEntity>>(
           state: state,
           isEmpty: (data) => data.isEmpty,
-          onRetry: () => ref.read(peternakanListNotifierProvider.notifier).load(),
-          emptyWidget: _EmptyState(
-            onAdd: () => _openForm(context, ref),
-          ),
+          onRetry: () =>
+              ref.read(peternakanListNotifierProvider.notifier).load(),
+          emptyWidget: _EmptyState(onAdd: () => _openForm(context, ref)),
           onSuccess: (context, list) {
             return ListView.separated(
               padding: const EdgeInsets.all(16),
@@ -134,7 +135,11 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.home_work_outlined, size: 56, color: AppColors.textSecondary),
+            const Icon(
+              Icons.home_work_outlined,
+              size: 56,
+              color: AppColors.textSecondary,
+            ),
             const SizedBox(height: 16),
             const Text(
               'Belum ada peternakan',

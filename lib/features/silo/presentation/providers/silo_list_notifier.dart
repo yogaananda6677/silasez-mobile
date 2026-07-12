@@ -16,7 +16,8 @@ class SiloListNotifier extends StateNotifier<RequestState<List<SiloEntity>>> {
   final Ref _ref;
   final String peternakanId;
 
-  SiloListNotifier(this._ref, this.peternakanId) : super(const RequestInitial()) {
+  SiloListNotifier(this._ref, this.peternakanId)
+    : super(const RequestInitial()) {
     load();
   }
 
@@ -53,7 +54,11 @@ class SiloListNotifier extends StateNotifier<RequestState<List<SiloEntity>>> {
   }
 }
 
-final siloListNotifierProvider = StateNotifierProvider.family<SiloListNotifier,
-    RequestState<List<SiloEntity>>, String>((ref, peternakanId) {
-  return SiloListNotifier(ref, peternakanId);
-});
+final siloListNotifierProvider =
+    StateNotifierProvider.family<
+      SiloListNotifier,
+      RequestState<List<SiloEntity>>,
+      String
+    >((ref, peternakanId) {
+      return SiloListNotifier(ref, peternakanId);
+    });

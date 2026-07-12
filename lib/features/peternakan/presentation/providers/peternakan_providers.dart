@@ -12,11 +12,12 @@ import '../../domain/repositories/peternakan_repository.dart';
 /// interceptor token & base URL tetap konsisten satu instance di seluruh
 /// aplikasi.
 
-final peternakanRemoteDataSourceProvider =
-    Provider<PeternakanRemoteDataSource>((ref) {
-  final dio = ref.watch(dioProvider);
-  return PeternakanRemoteDataSource(dio);
-});
+final peternakanRemoteDataSourceProvider = Provider<PeternakanRemoteDataSource>(
+  (ref) {
+    final dio = ref.watch(dioProvider);
+    return PeternakanRemoteDataSource(dio);
+  },
+);
 
 final peternakanRepositoryProvider = Provider<PeternakanRepository>((ref) {
   final remoteDataSource = ref.watch(peternakanRemoteDataSourceProvider);

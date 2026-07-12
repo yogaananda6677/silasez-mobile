@@ -31,7 +31,9 @@ class ProfileAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final hasPhoto = photoUrl != null && photoUrl!.isNotEmpty;
-    final resolvedUrl = hasPhoto ? ApiEndpoints.resolveMediaUrl(photoUrl!) : null;
+    final resolvedUrl = hasPhoto
+        ? ApiEndpoints.resolveMediaUrl(photoUrl!)
+        : null;
 
     return SizedBox(
       width: radius * 2 + 8,
@@ -42,7 +44,9 @@ class ProfileAvatar extends StatelessWidget {
           CircleAvatar(
             radius: radius,
             backgroundColor: AppColors.secondary.withValues(alpha: 0.3),
-            backgroundImage: resolvedUrl != null ? NetworkImage(resolvedUrl) : null,
+            backgroundImage: resolvedUrl != null
+                ? NetworkImage(resolvedUrl)
+                : null,
             child: resolvedUrl == null
                 ? Text(
                     fallbackInitial.toUpperCase(),

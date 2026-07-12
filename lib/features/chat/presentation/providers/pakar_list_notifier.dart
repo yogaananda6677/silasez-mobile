@@ -26,6 +26,8 @@ class PakarListNotifier extends StateNotifier<RequestState<List<PakarEntity>>> {
 }
 
 final pakarListNotifierProvider =
-StateNotifierProvider<PakarListNotifier, RequestState<List<PakarEntity>>>((ref) {
-  return PakarListNotifier(ref);
-});
+    StateNotifierProvider<PakarListNotifier, RequestState<List<PakarEntity>>>((
+      ref,
+    ) {
+      return PakarListNotifier(ref);
+    });

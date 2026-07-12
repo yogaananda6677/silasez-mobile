@@ -65,7 +65,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
-    ref.read(registerNotifierProvider.notifier).register(
+    ref
+        .read(registerNotifierProvider.notifier)
+        .register(
           fullname: _fullnameController.text.trim(),
           email: _emailController.text.trim(),
           password: _passwordController.text,
@@ -114,7 +116,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
                 const SizedBox(height: 4),
                 Text(
                   'Lengkapi data di bawah untuk mulai memantau silase Anda',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                  style: const TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 28),

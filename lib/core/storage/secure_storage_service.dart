@@ -9,10 +9,12 @@ class SecureStorageService {
   final FlutterSecureStorage _storage;
 
   SecureStorageService({FlutterSecureStorage? storage})
-      : _storage = storage ?? const FlutterSecureStorage();
+    : _storage = storage ?? const FlutterSecureStorage();
 
   static const _keyAccessToken = 'access_token';
   static const _keyUserJson = 'user_json';
+  static const _keyRememberLogin = 'remember_login';
+  static const _keyRememberedEmail = 'remembered_email';
 
   Future<void> saveAccessToken(String token) {
     return _storage.write(key: _keyAccessToken, value: token);
@@ -30,6 +32,28 @@ class SecureStorageService {
     return _storage.read(key: _keyUserJson);
   }
 
+  Future<void> saveLoginPreference({
+    required bool rememberMe,
+    required String email,
+  }) async {
+    await _storage.write(key: _keyRememberLogin, value: rememberMe.toString());
+    if (rememberMe) {
+      await _storage.write(key: _keyRememberedEmail, value: email);
+    } else {
+      await _storage.delete(key: _keyRememberedEmail);
+    }
+  }
+
+  Future<bool> shouldRememberLogin() async {
+    // Sesi versi aplikasi lama tetap dianggap aktif agar pengguna tidak
+    // tiba-tiba logout setelah melakukan pembaruan aplikasi.
+    return await _storage.read(key: _keyRememberLogin) != 'false';
+  }
+
+  Future<String?> getRememberedEmail() {
+    return _storage.read(key: _keyRememberedEmail);
+  }
+
   /// Dipanggil saat logout, membersihkan seluruh sesi tersimpan.
   Future<void> clearSession() async {
     await _storage.delete(key: _keyAccessToken);
@@ -37,6 +61,10 @@ class SecureStorageService {
   }
 
   Future<bool> hasActiveSession() async {
+    if (!await shouldRememberLogin()) {
+      await clearSession();
+      return false;
+    }
     final token = await getAccessToken();
     return token != null && token.isNotEmpty;
   }

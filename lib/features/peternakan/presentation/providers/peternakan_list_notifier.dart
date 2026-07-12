@@ -55,7 +55,10 @@ class PeternakanListNotifier
   }
 }
 
-final peternakanListNotifierProvider = StateNotifierProvider<
-    PeternakanListNotifier, RequestState<List<PeternakanEntity>>>((ref) {
-  return PeternakanListNotifier(ref);
-});
+final peternakanListNotifierProvider =
+    StateNotifierProvider.autoDispose<
+      PeternakanListNotifier,
+      RequestState<List<PeternakanEntity>>
+    >((ref) {
+      return PeternakanListNotifier(ref);
+    });

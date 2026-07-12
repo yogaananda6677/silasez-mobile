@@ -6,7 +6,8 @@ import '../../domain/entities/chat_room_entity.dart';
 import 'chat_providers.dart';
 
 /// Daftar room chat (AI + pakar) milik user yang sedang login.
-class ChatRoomListNotifier extends StateNotifier<RequestState<List<ChatRoomEntity>>> {
+class ChatRoomListNotifier
+    extends StateNotifier<RequestState<List<ChatRoomEntity>>> {
   final Ref _ref;
 
   ChatRoomListNotifier(this._ref) : super(const RequestInitial());
@@ -58,7 +59,9 @@ class ChatRoomListNotifier extends StateNotifier<RequestState<List<ChatRoomEntit
 }
 
 final chatRoomListNotifierProvider =
-StateNotifierProvider<ChatRoomListNotifier, RequestState<List<ChatRoomEntity>>>(
-        (ref) {
+    StateNotifierProvider.autoDispose<
+      ChatRoomListNotifier,
+      RequestState<List<ChatRoomEntity>>
+    >((ref) {
       return ChatRoomListNotifier(ref);
     });

@@ -10,6 +10,11 @@ abstract class ChatRepository {
     required String roomId,
     required String message,
   });
+  Future<ChatMessageEntity> sendAttachment({
+    required String roomId,
+    required String filePath,
+    required String fileName,
+  });
   Future<void> closeRoom(String roomId);
   Future<List<PakarEntity>> getPakarList();
 }

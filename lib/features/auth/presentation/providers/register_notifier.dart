@@ -41,6 +41,6 @@ class RegisterNotifier extends StateNotifier<RequestState<UserEntity>> {
 
 final registerNotifierProvider =
     StateNotifierProvider<RegisterNotifier, RequestState<UserEntity>>((ref) {
-  final repository = ref.watch(authRepositoryProvider);
-  return RegisterNotifier(repository);
-});
+      final repository = ref.watch(authRepositoryProvider);
+      return RegisterNotifier(repository);
+    });

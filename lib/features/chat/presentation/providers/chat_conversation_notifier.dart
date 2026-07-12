@@ -14,22 +14,30 @@ class ChatConversationState {
   final RequestState<List<ChatMessageEntity>> messages;
   final bool isSending;
   final String? sendError;
+  final bool isAiTyping;
+  final String aiTypingText;
 
   const ChatConversationState({
     this.messages = const RequestInitial(),
     this.isSending = false,
     this.sendError,
+    this.isAiTyping = false,
+    this.aiTypingText = '',
   });
 
   ChatConversationState copyWith({
     RequestState<List<ChatMessageEntity>>? messages,
     bool? isSending,
     String? sendError,
+    bool? isAiTyping,
+    String? aiTypingText,
   }) {
     return ChatConversationState(
       messages: messages ?? this.messages,
       isSending: isSending ?? this.isSending,
       sendError: sendError,
+      isAiTyping: isAiTyping ?? this.isAiTyping,
+      aiTypingText: aiTypingText ?? this.aiTypingText,
     );
   }
 }
@@ -40,7 +48,7 @@ class ChatConversationNotifier extends StateNotifier<ChatConversationState> {
   Timer? _refetchDebounce;
 
   ChatConversationNotifier(this._ref, this.roomId)
-      : super(const ChatConversationState());
+    : super(const ChatConversationState());
 
   /// Dipanggil dari [ChatConversationPage] setiap ada event `new_message`
   /// lewat WebSocket (lihat [ChatSocketService]) — yaitu tiap ada pesan
@@ -56,6 +64,29 @@ class ChatConversationNotifier extends StateNotifier<ChatConversationState> {
     _refetchDebounce = Timer(const Duration(milliseconds: 300), _silentRefetch);
   }
 
+  void onTypingStart() {
+    state = state.copyWith(isAiTyping: true, aiTypingText: '', sendError: null);
+  }
+
+  void onAiChunk(String delta) {
+    state = state.copyWith(
+      isAiTyping: true,
+      aiTypingText: '${state.aiTypingText}$delta',
+    );
+  }
+
+  void onTypingEnd() {
+    state = state.copyWith(isAiTyping: false, aiTypingText: '');
+  }
+
+  void onTypingError(String message) {
+    state = state.copyWith(
+      isAiTyping: false,
+      aiTypingText: '',
+      sendError: message,
+    );
+  }
+
   Future<void> _silentRefetch() async {
     if (state.messages is! RequestSuccess<List<ChatMessageEntity>>) {
       return loadMessages();
@@ -69,6 +100,8 @@ class ChatConversationNotifier extends StateNotifier<ChatConversationState> {
       // dengan error state kalau yang sebelumnya masih valid.
     }
   }
+
+  Future<void> refreshSilently() => _silentRefetch();
 
   @override
   void dispose() {
@@ -117,14 +150,40 @@ class ChatConversationNotifier extends StateNotifier<ChatConversationState> {
       );
     }
   }
+
+  Future<void> sendAttachment({
+    required String filePath,
+    required String fileName,
+  }) async {
+    if (state.isSending) return;
+    state = state.copyWith(isSending: true, sendError: null);
+    try {
+      final repository = _ref.read(chatRepositoryProvider);
+      await repository.sendAttachment(
+        roomId: roomId,
+        filePath: filePath,
+        fileName: fileName,
+      );
+      final messages = await repository.getMessages(roomId);
+      state = state.copyWith(
+        messages: RequestSuccess(messages),
+        isSending: false,
+      );
+    } on AppException catch (e) {
+      state = state.copyWith(isSending: false, sendError: e.message);
+    } catch (_) {
+      state = state.copyWith(
+        isSending: false,
+        sendError: 'Gagal mengunggah lampiran.',
+      );
+    }
+  }
 }
 
-
-final chatConversationNotifierProvider = StateNotifierProvider.family<
-    ChatConversationNotifier,
-    ChatConversationState,
-    String>(
-      (ref, roomId) {
-    return ChatConversationNotifier(ref, roomId);
-  },
-);
+final chatConversationNotifierProvider = StateNotifierProvider.autoDispose
+    .family<ChatConversationNotifier, ChatConversationState, String>((
+      ref,
+      roomId,
+    ) {
+      return ChatConversationNotifier(ref, roomId);
+    });

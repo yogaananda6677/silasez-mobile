@@ -41,5 +41,5 @@ class UploadPhotoNotifier extends StateNotifier<RequestState<UserEntity>> {
 
 final uploadPhotoNotifierProvider =
     StateNotifierProvider<UploadPhotoNotifier, RequestState<UserEntity>>((ref) {
-  return UploadPhotoNotifier(ref);
-});
+      return UploadPhotoNotifier(ref);
+    });

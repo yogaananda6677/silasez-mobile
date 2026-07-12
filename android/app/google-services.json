@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "507503879182",
+    "project_id": "silasez-ff8c9",
+    "storage_bucket": "silasez-ff8c9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:507503879182:android:bf7ff0bce02805b113c85f",
+        "android_client_info": {
+          "package_name": "ananda.yoga.silasez_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCEtXnEwwooUgDUGwH3QvzT9e1O9Ovnik8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

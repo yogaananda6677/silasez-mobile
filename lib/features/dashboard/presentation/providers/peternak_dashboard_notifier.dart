@@ -70,7 +70,7 @@ class PeternakDashboardNotifier
 }
 
 final peternakDashboardNotifierProvider =
-    StateNotifierProvider<
+    StateNotifierProvider.autoDispose<
       PeternakDashboardNotifier,
       RequestState<FermentationSummaryEntity>
     >((ref) {

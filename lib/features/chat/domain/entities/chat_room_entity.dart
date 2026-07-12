@@ -13,6 +13,12 @@ class ChatRoomEntity {
   /// pakar belum upload foto (lihat [PakarEntity.photoUrl] & backend
   /// `User.photo_url`) — [ChatRoomTile] akan fallback ke ikon default.
   final String? photoUrl;
+  final String? peternakPhotoUrl;
+  final String? peternakName;
+  final String? pakarName;
+  final int unreadCount;
+  final String? lastMessageSenderId;
+  final bool? lastMessageIsRead;
 
   const ChatRoomEntity({
     required this.id,
@@ -25,8 +31,26 @@ class ChatRoomEntity {
     required this.lastMessageAt,
     required this.createdAt,
     this.photoUrl,
+    this.peternakPhotoUrl,
+    this.peternakName,
+    this.pakarName,
+    this.unreadCount = 0,
+    this.lastMessageSenderId,
+    this.lastMessageIsRead,
   });
 
   /// Judul yang ditampilkan di list & AppBar percakapan.
   String get displayTitle => isAi ? 'AI Assistant' : (title ?? 'Pakar');
+
+  String displayTitleFor(String? role) {
+    if (isAi) return 'AI Assistant';
+    return role == 'pakar'
+        ? (peternakName ?? title ?? 'Peternak')
+        : (pakarName ?? title ?? 'Pakar');
+  }
+
+  String? photoUrlFor(String? role) {
+    if (isAi) return null;
+    return role == 'pakar' ? peternakPhotoUrl : photoUrl;
+  }
 }

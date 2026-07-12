@@ -17,8 +17,8 @@ PeternakanModel _$PeternakanModelFromJson(Map<String, dynamic> json) =>
       lokasi: json['lokasi'] == null
           ? null
           : PeternakanLokasiModel.fromJson(
-        json['lokasi'] as Map<String, dynamic>,
-      ),
+              json['lokasi'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$PeternakanModelToJson(PeternakanModel instance) =>

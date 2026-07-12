@@ -60,6 +60,7 @@ class DashboardRepositoryImpl implements DashboardRepository {
         isOverdue: false,
         fermentationStatus: 'Belum Ada Peternakan',
         isLiveMonitoringActive: false,
+        isMonitoringPhase: false,
         sensors: const [],
       );
     }
@@ -89,6 +90,7 @@ class DashboardRepositoryImpl implements DashboardRepository {
         isOverdue: false,
         fermentationStatus: 'Belum Ada Silo',
         isLiveMonitoringActive: false,
+        isMonitoringPhase: false,
         sensors: const [],
       );
     }
@@ -138,8 +140,11 @@ class DashboardRepositoryImpl implements DashboardRepository {
         startDayName: null,
         endDayName: null,
         isOverdue: false,
-        fermentationStatus: 'Belum Ada Fermentasi Berjalan',
-        isLiveMonitoringActive: false,
+        fermentationStatus: latestReading?.phase == 'monitoring'
+            ? 'FASE MONITORING - TANPA KLASIFIKASI'
+            : 'Belum Ada Fermentasi Berjalan',
+        isLiveMonitoringActive: latestReading != null,
+        isMonitoringPhase: latestReading?.phase == 'monitoring',
         sensors: sensors,
       );
     }
@@ -163,6 +168,7 @@ class DashboardRepositoryImpl implements DashboardRepository {
           ? 'FERMENTASI TERLAMBAT SELESAI'
           : 'FERMENTASI BERJALAN BAIK',
       isLiveMonitoringActive: latestReading != null,
+      isMonitoringPhase: false,
       sensors: sensors,
     );
   }
@@ -185,8 +191,8 @@ class DashboardRepositoryImpl implements DashboardRepository {
         type: SensorType.suhu,
       ),
       SensorReadingEntity(
-        label: 'KELEMBAPAN',
-        value: number(reading.humidity),
+        label: 'KADAR AIR',
+        value: number(reading.waterContent),
         unit: '%',
         status: 'Data terbaru',
         type: SensorType.kadarAir,
@@ -199,25 +205,11 @@ class DashboardRepositoryImpl implements DashboardRepository {
         type: SensorType.ph,
       ),
       SensorReadingEntity(
-        label: 'METANA',
-        value: number(reading.methane),
-        unit: 'ppm',
+        label: 'DELTA GAS',
+        value: number(reading.deltaGas),
+        unit: 'Δ',
         status: 'Data terbaru',
-        type: SensorType.methane,
-      ),
-      SensorReadingEntity(
-        label: 'AMONIA',
-        value: number(reading.ammonia),
-        unit: 'ppm',
-        status: 'Data terbaru',
-        type: SensorType.ammonia,
-      ),
-      SensorReadingEntity(
-        label: 'KARBON DIOKSIDA',
-        value: number(reading.co2),
-        unit: 'ppm',
-        status: 'Data terbaru',
-        type: SensorType.co2,
+        type: SensorType.deltaGas,
       ),
     ];
   }

@@ -34,8 +34,12 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
   @override
   void initState() {
     super.initState();
-    _fullnameController = TextEditingController(text: widget.initialUser.fullname);
-    _phoneController = TextEditingController(text: widget.initialUser.phone ?? '');
+    _fullnameController = TextEditingController(
+      text: widget.initialUser.fullname,
+    );
+    _phoneController = TextEditingController(
+      text: widget.initialUser.phone ?? '',
+    );
   }
 
   @override
@@ -71,7 +75,9 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     if (!_formKey.currentState!.validate()) return;
 
     final phone = _phoneController.text.trim();
-    ref.read(editProfileNotifierProvider.notifier).submit(
+    ref
+        .read(editProfileNotifierProvider.notifier)
+        .submit(
           fullname: _fullnameController.text.trim(),
           phone: phone.isEmpty ? null : phone,
         );
@@ -87,7 +93,10 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
         Navigator.of(context).pop();
       } else if (next is RequestFailure<UserEntity>) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.message), backgroundColor: AppColors.error),
+          SnackBar(
+            content: Text(next.message),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     });
@@ -95,7 +104,10 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     ref.listen(uploadPhotoNotifierProvider, (previous, next) {
       if (next is RequestFailure<UserEntity>) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.message), backgroundColor: AppColors.error),
+          SnackBar(
+            content: Text(next.message),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     });

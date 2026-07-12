@@ -40,6 +40,20 @@ class ChatRepositoryImpl implements ChatRepository {
   }
 
   @override
+  Future<ChatMessageEntity> sendAttachment({
+    required String roomId,
+    required String filePath,
+    required String fileName,
+  }) async {
+    final model = await _remoteDataSource.sendAttachment(
+      roomId: roomId,
+      filePath: filePath,
+      fileName: fileName,
+    );
+    return model.toEntity();
+  }
+
+  @override
   Future<void> closeRoom(String roomId) {
     return _remoteDataSource.closeRoom(roomId);
   }

@@ -246,12 +246,13 @@ class _StartFermentationSheetState
                 const SizedBox(height: 6),
                 TextFormField(
                   controller: _durationController,
-                  keyboardType: TextInputType.number,
-                  decoration: _inputDecoration(hint: 'mis. 21'),
+                  readOnly: true,
+                  decoration: _inputDecoration(hint: '21').copyWith(
+                    helperText: 'Periode fermentasi ditetapkan selama 21 hari.',
+                  ),
                   validator: (v) {
                     final n = int.tryParse(v?.trim() ?? '');
-                    if (n == null || n <= 0) return 'Durasi harus angka > 0';
-                    if (n > 365) return 'Maksimal 365 hari';
+                    if (n != 21) return 'Durasi fermentasi harus 21 hari';
                     return null;
                   },
                 ),

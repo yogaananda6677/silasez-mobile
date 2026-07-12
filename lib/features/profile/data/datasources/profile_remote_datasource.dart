@@ -32,10 +32,7 @@ class ProfileRemoteDataSource {
     try {
       final response = await _dio.patch(
         ApiEndpoints.profile,
-        data: {
-          'fullname': fullname,
-          if (phone != null) 'phone': phone,
-        },
+        data: {'fullname': fullname, if (phone != null) 'phone': phone},
       );
       return UserModel.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
@@ -72,10 +69,7 @@ class ProfileRemoteDataSource {
     try {
       await _dio.post(
         ApiEndpoints.changePassword,
-        data: {
-          'old_password': oldPassword,
-          'new_password': newPassword,
-        },
+        data: {'old_password': oldPassword, 'new_password': newPassword},
       );
     } on DioException catch (e) {
       throw DioClient.mapDioException(e);

@@ -14,14 +14,12 @@ class AuthRemoteDataSource {
   Future<AuthResponseModel> login({
     required String email,
     required String password,
+    required bool rememberMe,
   }) async {
     try {
       final response = await _dio.post(
         ApiEndpoints.login,
-        data: {
-          'email': email,
-          'password': password,
-        },
+        data: {'email': email, 'password': password, 'remember_me': rememberMe},
       );
       return AuthResponseModel.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {

@@ -75,23 +75,17 @@ class HistoryReadingCard extends StatelessWidget {
                         ),
                         _Metric(
                           Icons.water_drop_outlined,
-                          '${_one(reading.humidity)}%',
+                          '${_one(reading.waterContent)}%',
                         ),
                         _Metric(
                           Icons.science_outlined,
                           _one(reading.ph),
                           label: 'pH',
                         ),
-                        _Metric(Icons.air, _one(reading.methane), label: 'CH₄'),
                         _Metric(
-                          Icons.cloud_outlined,
-                          _one(reading.co2),
-                          label: 'CO₂',
-                        ),
-                        _Metric(
-                          Icons.blur_on,
-                          _one(reading.ammonia),
-                          label: 'NH₃',
+                          Icons.air,
+                          _one(reading.deltaGas),
+                          label: 'Δ Gas',
                         ),
                       ],
                     ),

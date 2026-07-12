@@ -13,10 +13,7 @@ abstract class ProfileRepository {
   Future<UserEntity> getProfile();
 
   /// Update fullname & phone user (`PUT /users/me`).
-  Future<UserEntity> updateProfile({
-    required String fullname,
-    String? phone,
-  });
+  Future<UserEntity> updateProfile({required String fullname, String? phone});
 
   /// Upload/ganti foto profil user (`POST /users/me/photo`, multipart).
   Future<UserEntity> uploadPhoto(File photoFile);

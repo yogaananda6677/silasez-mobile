@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
-import '../../../../core/state/request_state.dart';
 import '../../../../core/widgets/app_card.dart';
 import '../../../../core/widgets/async_state_view.dart';
 import '../../../auth/domain/entities/user_entity.dart';
@@ -79,15 +78,19 @@ class ProfilePage extends ConsumerWidget {
                 Text(
                   'Informasi Akun',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 AppCard(
                   padding: EdgeInsets.zero,
                   child: Column(
                     children: [
-                      _InfoRow(icon: Icons.email_outlined, label: 'Email', value: user.email),
+                      _InfoRow(
+                        icon: Icons.email_outlined,
+                        label: 'Email',
+                        value: user.email,
+                      ),
                       const Divider(height: 1, color: AppColors.border),
                       _InfoRow(
                         icon: Icons.phone_outlined,
@@ -109,26 +112,28 @@ class ProfilePage extends ConsumerWidget {
                 Text(
                   'Pengaturan',
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 AppCard(
                   padding: EdgeInsets.zero,
                   child: Column(
                     children: [
-                      ProfileMenuTile(
-                        icon: Icons.home_work_outlined,
-                        label: 'Peternakan Saya',
-                        onTap: () => context.push(AppRouter.peternakanList),
-                      ),
-                      const Divider(height: 1, color: AppColors.border),
-                      ProfileMenuTile(
-                        icon: Icons.propane_tank_outlined,
-                        label: 'Kelola Silo',
-                        onTap: () => context.push(AppRouter.siloList),
-                      ),
-                      const Divider(height: 1, color: AppColors.border),
+                      if (user.role == 'peternak') ...[
+                        ProfileMenuTile(
+                          icon: Icons.home_work_outlined,
+                          label: 'Peternakan Saya',
+                          onTap: () => context.push(AppRouter.peternakanList),
+                        ),
+                        const Divider(height: 1, color: AppColors.border),
+                        ProfileMenuTile(
+                          icon: Icons.propane_tank_outlined,
+                          label: 'Kelola Silo',
+                          onTap: () => context.push(AppRouter.siloList),
+                        ),
+                        const Divider(height: 1, color: AppColors.border),
+                      ],
                       ProfileMenuTile(
                         icon: Icons.lock_outline_rounded,
                         label: 'Ubah Kata Sandi',
@@ -154,11 +159,11 @@ class ProfilePage extends ConsumerWidget {
   }
 
   String _formatRole(String role) => switch (role) {
-        'admin' => 'Admin',
-        'pakar' => 'Pakar / Mitra',
-        'peternak' => 'Peternak',
-        _ => role,
-      };
+    'admin' => 'Admin',
+    'pakar' => 'Pakar / Mitra',
+    'peternak' => 'Peternak',
+    _ => role,
+  };
 }
 
 class _ProfileHeader extends StatelessWidget {
@@ -184,7 +189,10 @@ class _ProfileHeader extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             user.email,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 13,
+            ),
           ),
         ],
       ),
@@ -197,7 +205,11 @@ class _InfoRow extends StatelessWidget {
   final String label;
   final String value;
 
-  const _InfoRow({required this.icon, required this.label, required this.value});
+  const _InfoRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -207,9 +219,7 @@ class _InfoRow extends StatelessWidget {
         children: [
           Icon(icon, size: 20, color: AppColors.textSecondary),
           const SizedBox(width: 14),
-          Expanded(
-            child: Text(label, style: const TextStyle(fontSize: 14)),
-          ),
+          Expanded(child: Text(label, style: const TextStyle(fontSize: 14))),
           Text(
             value,
             style: const TextStyle(

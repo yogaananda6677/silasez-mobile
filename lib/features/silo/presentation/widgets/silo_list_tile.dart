@@ -16,11 +16,11 @@ class SiloListTile extends StatelessWidget {
   });
 
   ({Color color, String label}) get _statusMeta => switch (silo.status) {
-        'active' => (color: AppColors.success, label: 'Aktif'),
-        'maintenance' => (color: AppColors.warning, label: 'Maintenance'),
-        'offline' => (color: AppColors.textSecondary, label: 'Offline'),
-        _ => (color: AppColors.textSecondary, label: silo.status),
-      };
+    'active' => (color: AppColors.success, label: 'Aktif'),
+    'maintenance' => (color: AppColors.warning, label: 'Maintenance'),
+    'offline' => (color: AppColors.textSecondary, label: 'Offline'),
+    _ => (color: AppColors.textSecondary, label: silo.status),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -37,14 +37,23 @@ class SiloListTile extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         leading: CircleAvatar(
           backgroundColor: AppColors.primary.withValues(alpha: 0.12),
-          child: const Icon(Icons.propane_tank_outlined, color: AppColors.primary),
+          child: const Icon(
+            Icons.propane_tank_outlined,
+            color: AppColors.primary,
+          ),
         ),
-        title: Text(silo.nama, style: const TextStyle(fontWeight: FontWeight.w600)),
+        title: Text(
+          silo.nama,
+          style: const TextStyle(fontWeight: FontWeight.w600),
+        ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Row(
             children: [
-              Text('Kapasitas ${silo.kapasitas} kg', style: const TextStyle(fontSize: 12)),
+              Text(
+                'Kapasitas ${silo.kapasitas} kg',
+                style: const TextStyle(fontSize: 12),
+              ),
               const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -54,7 +63,11 @@ class SiloListTile extends StatelessWidget {
                 ),
                 child: Text(
                   status.label,
-                  style: TextStyle(fontSize: 11, color: status.color, fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: status.color,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

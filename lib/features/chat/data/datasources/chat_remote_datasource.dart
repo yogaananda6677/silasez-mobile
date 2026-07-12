@@ -46,7 +46,9 @@ class ChatRemoteDataSource {
       final response = await _dio.get(ApiEndpoints.chatMessages(roomId));
       final list = response.data as List<dynamic>;
       return list
-          .map((json) => ChatMessageModel.fromJson(json as Map<String, dynamic>))
+          .map(
+            (json) => ChatMessageModel.fromJson(json as Map<String, dynamic>),
+          )
           .toList();
     } on DioException catch (e) {
       throw DioClient.mapDioException(e);
@@ -64,6 +66,31 @@ class ChatRemoteDataSource {
       final response = await _dio.post(
         ApiEndpoints.chatMessages(roomId),
         data: {'message': message},
+        options: Options(receiveTimeout: const Duration(seconds: 180)),
+      );
+      return ChatMessageModel.fromJson(response.data as Map<String, dynamic>);
+    } on DioException catch (e) {
+      throw DioClient.mapDioException(e);
+    }
+  }
+
+  Future<ChatMessageModel> sendAttachment({
+    required String roomId,
+    required String filePath,
+    required String fileName,
+  }) async {
+    try {
+      final form = FormData.fromMap({
+        'file': await MultipartFile.fromFile(filePath, filename: fileName),
+      });
+      final response = await _dio.post(
+        ApiEndpoints.chatAttachments(roomId),
+        data: form,
+        options: Options(
+          contentType: 'multipart/form-data',
+          sendTimeout: const Duration(seconds: 60),
+          receiveTimeout: const Duration(seconds: 120),
+        ),
       );
       return ChatMessageModel.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {

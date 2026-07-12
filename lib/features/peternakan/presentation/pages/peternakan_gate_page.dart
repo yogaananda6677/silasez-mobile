@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/state/request_state.dart';
+import '../../../auth/presentation/providers/session_notifier.dart';
 import '../providers/peternakan_list_notifier.dart';
 import 'peternakan_form_page.dart';
 
@@ -22,17 +23,51 @@ class PeternakanGatePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final session = ref.watch(sessionNotifierProvider);
+    final role = switch (session) {
+      RequestSuccess(:final data) => data?.role,
+      _ => null,
+    };
+
+    // Hanya peternak yang wajib mengisi data peternakan saat onboarding.
+    // Admin dan pakar langsung masuk ke dashboard sesuai role masing-masing.
+    if (role != null && role != 'peternak') {
+      return const _GateHomeRedirect();
+    }
+
     final state = ref.watch(peternakanListNotifierProvider);
 
     return switch (state) {
       RequestInitial() || RequestLoading() => const _GateLoading(),
       RequestFailure(:final message) => _GateError(
-          message: message,
-          onRetry: () => ref.read(peternakanListNotifierProvider.notifier).load(),
-        ),
-      RequestSuccess(:final data) => _GateResolved(hasPeternakan: data.isNotEmpty),
+        message: message,
+        onRetry: () => ref.read(peternakanListNotifierProvider.notifier).load(),
+      ),
+      RequestSuccess(:final data) => _GateResolved(
+        hasPeternakan: data.isNotEmpty,
+      ),
     };
   }
+}
+
+class _GateHomeRedirect extends StatefulWidget {
+  const _GateHomeRedirect();
+
+  @override
+  State<_GateHomeRedirect> createState() => _GateHomeRedirectState();
+}
+
+class _GateHomeRedirectState extends State<_GateHomeRedirect> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.go(AppRouter.home);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => const _GateLoading();
 }
 
 class _GateResolved extends StatefulWidget {
@@ -98,7 +133,11 @@ class _GateError extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.wifi_off_rounded, color: AppColors.error, size: 40),
+              const Icon(
+                Icons.wifi_off_rounded,
+                color: AppColors.error,
+                size: 40,
+              ),
               const SizedBox(height: 12),
               Text(
                 message,
@@ -106,7 +145,10 @@ class _GateError extends StatelessWidget {
                 style: const TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 16),
-              OutlinedButton(onPressed: onRetry, child: const Text('Coba Lagi')),
+              OutlinedButton(
+                onPressed: onRetry,
+                child: const Text('Coba Lagi'),
+              ),
             ],
           ),
         ),

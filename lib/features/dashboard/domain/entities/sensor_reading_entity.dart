@@ -17,4 +17,4 @@ class SensorReadingEntity {
   });
 }
 
-enum SensorType { suhu, kadarAir, ph, methane, ammonia, co2 }
+enum SensorType { suhu, kadarAir, ph, deltaGas }

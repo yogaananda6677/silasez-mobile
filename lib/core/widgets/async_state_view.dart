@@ -32,15 +32,16 @@ class AsyncStateView<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (state) {
-      RequestInitial() || RequestLoading() =>
-        loadingWidget ?? const _DefaultLoading(),
+      RequestInitial() ||
+      RequestLoading() => loadingWidget ?? const _DefaultLoading(),
       RequestFailure(:final message) => _DefaultError(
-          message: message,
-          onRetry: onRetry,
-        ),
-      RequestSuccess(:final data) => (isEmpty?.call(data) ?? false)
-          ? (emptyWidget ?? const _DefaultEmpty())
-          : onSuccess(context, data),
+        message: message,
+        onRetry: onRetry,
+      ),
+      RequestSuccess(:final data) =>
+        (isEmpty?.call(data) ?? false)
+            ? (emptyWidget ?? const _DefaultEmpty())
+            : onSuccess(context, data),
     };
   }
 }
@@ -99,7 +100,10 @@ class _DefaultError extends StatelessWidget {
             ),
             if (onRetry != null) ...[
               const SizedBox(height: 16),
-              OutlinedButton(onPressed: onRetry, child: const Text('Coba Lagi')),
+              OutlinedButton(
+                onPressed: onRetry,
+                child: const Text('Coba Lagi'),
+              ),
             ],
           ],
         ),

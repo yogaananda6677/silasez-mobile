@@ -34,10 +34,7 @@ class PeternakDashboardPage extends ConsumerWidget {
     final firstName = userFullname.split(' ').first;
 
     return Scaffold(
-      appBar: DashboardAppBar(
-        title: 'SilaseZ',
-        avatarInitial: firstName.isNotEmpty ? firstName[0] : 'U',
-      ),
+      appBar: DashboardAppBar(title: 'SilaseZ'),
       body: RefreshIndicator(
         onRefresh: () =>
             ref.read(peternakDashboardNotifierProvider.notifier).refresh(),
@@ -74,24 +71,37 @@ class PeternakDashboardPage extends ConsumerWidget {
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                FermentationProgressCard(
-                  greetingName: firstName,
-                  siloName: summary.siloName,
-                  peternakanName: summary.peternakanName,
-                  currentDay: summary.currentDay,
-                  totalDay: summary.totalDay,
-                  startDate: summary.startDate,
-                  endDate: summary.endDate,
-                  startDayName: summary.startDayName,
-                  endDayName: summary.endDayName,
-                  isOverdue: summary.isOverdue,
-                  totalSiloCount: summary.allSilos.length,
-                  onTapSwitchSilo: () => showSiloSwitcherSheet(
-                    context: context,
-                    peternakanId: summary.peternakanId,
-                    silos: summary.allSilos,
+                if (summary.isMonitoringPhase)
+                  Card(
+                    child: ListTile(
+                      leading: const CircleAvatar(
+                        child: Icon(Icons.monitor_heart_outlined),
+                      ),
+                      title: Text('${summary.siloName} • Fase Monitoring'),
+                      subtitle: const Text(
+                        'Periode fermentasi 21 hari telah selesai. Data sensor tetap dipantau tanpa output klasifikasi.',
+                      ),
+                    ),
+                  )
+                else
+                  FermentationProgressCard(
+                    greetingName: firstName,
+                    siloName: summary.siloName,
+                    peternakanName: summary.peternakanName,
+                    currentDay: summary.currentDay,
+                    totalDay: summary.totalDay,
+                    startDate: summary.startDate,
+                    endDate: summary.endDate,
+                    startDayName: summary.startDayName,
+                    endDayName: summary.endDayName,
+                    isOverdue: summary.isOverdue,
+                    totalSiloCount: summary.allSilos.length,
+                    onTapSwitchSilo: () => showSiloSwitcherSheet(
+                      context: context,
+                      peternakanId: summary.peternakanId,
+                      silos: summary.allSilos,
+                    ),
                   ),
-                ),
                 const SizedBox(height: 16),
                 if (summary.hasActiveFermentation) ...[
                   StatusBannerCard(
@@ -109,6 +119,11 @@ class PeternakDashboardPage extends ConsumerWidget {
                       icon: const Icon(Icons.flag_outlined, size: 18),
                       label: const Text('Tutup Siklus Fermentasi'),
                     ),
+                  ),
+                ] else if (summary.isMonitoringPhase) ...[
+                  StatusBannerCard(
+                    statusText: summary.fermentationStatus,
+                    isLive: summary.isLiveMonitoringActive,
                   ),
                 ] else ...[
                   FermentationEmptyStateCard(

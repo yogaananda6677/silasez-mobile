@@ -16,6 +16,9 @@ import '../../features/chat/presentation/pages/chat_conversation_page.dart';
 import '../../features/silo/domain/entities/silo_entity.dart';
 import '../../features/silo/presentation/pages/silo_form_page.dart';
 import '../../features/silo/presentation/pages/silo_list_page.dart';
+import '../../features/pakar/domain/entities/pakar_monitoring_entity.dart';
+import '../../features/pakar/presentation/pages/pakar_farm_page.dart';
+import '../../features/pakar/presentation/pages/pakar_silo_history_page.dart';
 
 /// Konfigurasi routing terpusat aplikasi.
 ///
@@ -32,6 +35,8 @@ class AppRouter {
   static const String editProfile = '/profile/edit';
   static const String changePassword = '/profile/change-password';
   static const String chatConversation = '/chat/room';
+  static const String pakarFarm = '/pakar/farm';
+  static const String pakarSiloHistory = '/pakar/silo/history';
 
   /// Gerbang wajib setelah login/auto-login, sebelum Dashboard. Lihat
   /// [PeternakanGatePage] untuk detail logic penguncian Dashboard.
@@ -45,27 +50,17 @@ class AppRouter {
   static final GoRouter router = GoRouter(
     initialLocation: splash,
     routes: [
-      GoRoute(
-        path: splash,
-        builder: (context, state) => const SplashPage(),
-      ),
-      GoRoute(
-        path: login,
-        builder: (context, state) => const LoginPage(),
-      ),
+      GoRoute(path: splash, builder: (context, state) => const SplashPage()),
+      GoRoute(path: login, builder: (context, state) => const LoginPage()),
       GoRoute(
         path: register,
         builder: (context, state) => const RegisterPage(),
       ),
-      GoRoute(
-        path: home,
-        builder: (context, state) => const MainShellPage(),
-      ),
+      GoRoute(path: home, builder: (context, state) => const MainShellPage()),
       GoRoute(
         path: editProfile,
-        builder: (context, state) => EditProfilePage(
-          initialUser: state.extra as UserEntity,
-        ),
+        builder: (context, state) =>
+            EditProfilePage(initialUser: state.extra as UserEntity),
       ),
       GoRoute(
         path: changePassword,
@@ -81,15 +76,31 @@ class AppRouter {
       ),
       GoRoute(
         path: peternakanForm,
-        builder: (context, state) => PeternakanFormPage(
-          initialData: state.extra as PeternakanEntity?,
-        ),
+        builder: (context, state) =>
+            PeternakanFormPage(initialData: state.extra as PeternakanEntity?),
       ),
       GoRoute(
         path: chatConversation,
-        builder: (context, state) => ChatConversationPage(
-          room: state.extra as ChatRoomEntity,
-        ),
+        builder: (context, state) =>
+            ChatConversationPage(room: state.extra as ChatRoomEntity),
+      ),
+      GoRoute(
+        path: pakarFarm,
+        builder: (context, state) =>
+            PakarFarmPage(farm: state.extra as PakarFarmSummaryEntity),
+      ),
+      GoRoute(
+        path: pakarSiloHistory,
+        builder: (context, state) {
+          final args =
+              state.extra
+                  as ({String farmId, String farmName, PakarSiloEntity silo});
+          return PakarSiloHistoryPage(
+            farmId: args.farmId,
+            farmName: args.farmName,
+            silo: args.silo,
+          );
+        },
       ),
       GoRoute(
         path: siloList,

@@ -4,8 +4,18 @@ class DateLabelHelper {
   DateLabelHelper._();
 
   static const _bulan = [
-    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember',
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
   ];
 
   /// Dibandingkan berdasarkan tanggal lokal (bukan jam), jadi pesan yang

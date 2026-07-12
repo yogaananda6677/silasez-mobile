@@ -16,15 +16,21 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<UserEntity> login({
     required String email,
     required String password,
+    required bool rememberMe,
   }) async {
     final result = await _remoteDataSource.login(
       email: email,
       password: password,
+      rememberMe: rememberMe,
     );
 
     // Simpan token & data user untuk auto-login di sesi berikutnya.
     await _secureStorageService.saveAccessToken(result.accessToken);
     await _secureStorageService.saveUserJson(jsonEncode(result.user.toJson()));
+    await _secureStorageService.saveLoginPreference(
+      rememberMe: rememberMe,
+      email: email,
+    );
 
     return result.user.toEntity();
   }
@@ -60,6 +66,16 @@ class AuthRepositoryImpl implements AuthRepository {
 
     final map = jsonDecode(userJson) as Map<String, dynamic>;
     return UserModel.fromJson(map).toEntity();
+  }
+
+  @override
+  Future<bool> shouldRememberLogin() {
+    return _secureStorageService.shouldRememberLogin();
+  }
+
+  @override
+  Future<String?> getRememberedEmail() {
+    return _secureStorageService.getRememberedEmail();
   }
 
   @override

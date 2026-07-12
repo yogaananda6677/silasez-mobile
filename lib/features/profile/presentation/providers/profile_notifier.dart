@@ -47,6 +47,9 @@ class ProfileNotifier extends StateNotifier<RequestState<UserEntity>> {
 }
 
 final profileNotifierProvider =
-    StateNotifierProvider<ProfileNotifier, RequestState<UserEntity>>((ref) {
-  return ProfileNotifier(ref);
-});
+    StateNotifierProvider.autoDispose<
+      ProfileNotifier,
+      RequestState<UserEntity>
+    >((ref) {
+      return ProfileNotifier(ref);
+    });

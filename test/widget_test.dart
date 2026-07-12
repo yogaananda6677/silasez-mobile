@@ -28,11 +28,12 @@ void main() {
         siloId: siloId,
         siloName: 'Silo',
         temperature: 30,
-        humidity: 60,
+        waterContent: 60,
         ph: 4.5,
-        methane: 10,
-        ammonia: 2,
-        co2: 500,
+        deltaGas: 10,
+        fermentationDay: 2,
+        phase: 'fermentation',
+        classification: 'Fermentasi Berlangsung',
         recordedAt: date,
       );
     }

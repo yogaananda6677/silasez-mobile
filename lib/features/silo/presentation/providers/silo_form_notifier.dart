@@ -57,5 +57,5 @@ class SiloFormNotifier extends StateNotifier<RequestState<SiloEntity>> {
 
 final siloFormNotifierProvider =
     StateNotifierProvider<SiloFormNotifier, RequestState<SiloEntity>>((ref) {
-  return SiloFormNotifier(ref);
-});
+      return SiloFormNotifier(ref);
+    });

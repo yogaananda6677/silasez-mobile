@@ -13,9 +13,7 @@ class SensorInfoCard extends StatelessWidget {
     SensorType.suhu => Icons.thermostat_outlined,
     SensorType.kadarAir => Icons.water_drop_outlined,
     SensorType.ph => Icons.science_outlined,
-    SensorType.methane => Icons.air,
-    SensorType.ammonia => Icons.blur_on,
-    SensorType.co2 => Icons.cloud_outlined,
+    SensorType.deltaGas => Icons.air,
   };
 
   @override

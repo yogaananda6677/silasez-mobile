@@ -54,7 +54,9 @@ class SiloRepositoryImpl implements SiloRepository {
   }
 
   @override
-  Future<List<FermentationCycleEntity>> getFermentationHistory(String siloId) async {
+  Future<List<FermentationCycleEntity>> getFermentationHistory(
+    String siloId,
+  ) async {
     final models = await _remoteDataSource.getFermentationHistory(siloId);
     return models.map((m) => m.toEntity()).toList();
   }

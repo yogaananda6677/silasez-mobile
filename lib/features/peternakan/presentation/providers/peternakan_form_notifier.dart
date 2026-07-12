@@ -11,7 +11,8 @@ import 'peternakan_providers.dart';
 /// Satu notifier dipakai untuk kedua mode (create & edit) — dibedakan
 /// lewat parameter [existingId] saat memanggil [submit]: null berarti
 /// create (`POST`), terisi berarti update (`PATCH`).
-class PeternakanFormNotifier extends StateNotifier<RequestState<PeternakanEntity>> {
+class PeternakanFormNotifier
+    extends StateNotifier<RequestState<PeternakanEntity>> {
   final Ref _ref;
 
   PeternakanFormNotifier(this._ref) : super(const RequestInitial());
@@ -32,24 +33,24 @@ class PeternakanFormNotifier extends StateNotifier<RequestState<PeternakanEntity
 
       final result = existingId == null
           ? await repository.createPeternakan(
-        nama: nama,
-        alamat: alamat,
-        jenisTernak: jenisTernak,
-        jumlahTernak: jumlahTernak,
-        jenisPakan: jenisPakan,
-        latitude: latitude,
-        longitude: longitude,
-      )
+              nama: nama,
+              alamat: alamat,
+              jenisTernak: jenisTernak,
+              jumlahTernak: jumlahTernak,
+              jenisPakan: jenisPakan,
+              latitude: latitude,
+              longitude: longitude,
+            )
           : await repository.updatePeternakan(
-        id: existingId,
-        nama: nama,
-        alamat: alamat,
-        jenisTernak: jenisTernak,
-        jumlahTernak: jumlahTernak,
-        jenisPakan: jenisPakan,
-        latitude: latitude,
-        longitude: longitude,
-      );
+              id: existingId,
+              nama: nama,
+              alamat: alamat,
+              jenisTernak: jenisTernak,
+              jumlahTernak: jumlahTernak,
+              jenisPakan: jenisPakan,
+              latitude: latitude,
+              longitude: longitude,
+            );
 
       // Sinkronkan halaman "Peternakan Saya" & status gating supaya
       // Dashboard langsung terbuka tanpa perlu fetch ulang manual.
@@ -67,7 +68,9 @@ class PeternakanFormNotifier extends StateNotifier<RequestState<PeternakanEntity
 }
 
 final peternakanFormNotifierProvider =
-StateNotifierProvider<PeternakanFormNotifier, RequestState<PeternakanEntity>>(
-        (ref) {
+    StateNotifierProvider<
+      PeternakanFormNotifier,
+      RequestState<PeternakanEntity>
+    >((ref) {
       return PeternakanFormNotifier(ref);
     });

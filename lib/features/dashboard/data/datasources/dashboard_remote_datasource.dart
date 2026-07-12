@@ -5,20 +5,22 @@ import '../../../../core/network/dio_client.dart';
 
 class LatestSensorReadingModel {
   final double temperature;
-  final double humidity;
+  final double waterContent;
   final double ph;
-  final double methane;
-  final double ammonia;
-  final double co2;
+  final double deltaGas;
+  final int? fermentationDay;
+  final String phase;
+  final String? classification;
   final DateTime recordedAt;
 
   const LatestSensorReadingModel({
     required this.temperature,
-    required this.humidity,
+    required this.waterContent,
     required this.ph,
-    required this.methane,
-    required this.ammonia,
-    required this.co2,
+    required this.deltaGas,
+    required this.fermentationDay,
+    required this.phase,
+    required this.classification,
     required this.recordedAt,
   });
 
@@ -26,11 +28,12 @@ class LatestSensorReadingModel {
     double value(String key) => (json[key] as num).toDouble();
     return LatestSensorReadingModel(
       temperature: value('temperature'),
-      humidity: value('humidity'),
+      waterContent: value('water_content'),
       ph: value('ph'),
-      methane: value('methane'),
-      ammonia: value('ammonia'),
-      co2: value('co2'),
+      deltaGas: value('delta_gas'),
+      fermentationDay: (json['fermentation_day'] as num?)?.toInt(),
+      phase: json['phase'] as String? ?? 'monitoring',
+      classification: json['classification'] as String?,
       recordedAt: DateTime.parse(json['recorded_at'] as String).toLocal(),
     );
   }

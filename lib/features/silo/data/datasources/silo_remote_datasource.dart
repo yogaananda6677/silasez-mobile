@@ -16,7 +16,9 @@ class SiloRemoteDataSource {
 
   Future<List<SiloModel>> getSiloList(String peternakanId) async {
     try {
-      final response = await _dio.get(ApiEndpoints.silosByPeternakan(peternakanId));
+      final response = await _dio.get(
+        ApiEndpoints.silosByPeternakan(peternakanId),
+      );
       final list = response.data as List<dynamic>;
       return list
           .map((json) => SiloModel.fromJson(json as Map<String, dynamic>))
@@ -34,10 +36,7 @@ class SiloRemoteDataSource {
     try {
       final response = await _dio.post(
         ApiEndpoints.silosByPeternakan(peternakanId),
-        data: {
-          'nama': nama,
-          'kapasitas': kapasitas,
-        },
+        data: {'nama': nama, 'kapasitas': kapasitas},
       );
       return SiloModel.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
@@ -80,18 +79,25 @@ class SiloRemoteDataSource {
     try {
       final response = await _dio.get(ApiEndpoints.fermentasiAktif(siloId));
       if (response.data == null) return null;
-      return FermentationCycleModel.fromJson(response.data as Map<String, dynamic>);
+      return FermentationCycleModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
     } on DioException catch (e) {
       throw DioClient.mapDioException(e);
     }
   }
 
-  Future<List<FermentationCycleModel>> getFermentationHistory(String siloId) async {
+  Future<List<FermentationCycleModel>> getFermentationHistory(
+    String siloId,
+  ) async {
     try {
       final response = await _dio.get(ApiEndpoints.fermentasiHistory(siloId));
       final list = response.data as List<dynamic>;
       return list
-          .map((json) => FermentationCycleModel.fromJson(json as Map<String, dynamic>))
+          .map(
+            (json) =>
+                FermentationCycleModel.fromJson(json as Map<String, dynamic>),
+          )
           .toList();
     } on DioException catch (e) {
       throw DioClient.mapDioException(e);
@@ -113,7 +119,9 @@ class SiloRemoteDataSource {
           if (catatan != null && catatan.isNotEmpty) 'catatan': catatan,
         },
       );
-      return FermentationCycleModel.fromJson(response.data as Map<String, dynamic>);
+      return FermentationCycleModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
     } on DioException catch (e) {
       throw DioClient.mapDioException(e);
     }
@@ -132,7 +140,9 @@ class SiloRemoteDataSource {
           if (catatan != null && catatan.isNotEmpty) 'catatan': catatan,
         },
       );
-      return FermentationCycleModel.fromJson(response.data as Map<String, dynamic>);
+      return FermentationCycleModel.fromJson(
+        response.data as Map<String, dynamic>,
+      );
     } on DioException catch (e) {
       throw DioClient.mapDioException(e);
     }

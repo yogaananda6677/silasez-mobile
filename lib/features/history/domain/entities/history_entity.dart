@@ -5,11 +5,12 @@ class SensorHistoryEntity {
   final String siloId;
   final String siloName;
   final double temperature;
-  final double humidity;
+  final double waterContent;
   final double ph;
-  final double methane;
-  final double ammonia;
-  final double co2;
+  final double deltaGas;
+  final int? fermentationDay;
+  final String phase;
+  final String? classification;
   final DateTime recordedAt;
 
   const SensorHistoryEntity({
@@ -17,11 +18,12 @@ class SensorHistoryEntity {
     required this.siloId,
     required this.siloName,
     required this.temperature,
-    required this.humidity,
+    required this.waterContent,
     required this.ph,
-    required this.methane,
-    required this.ammonia,
-    required this.co2,
+    required this.deltaGas,
+    required this.fermentationDay,
+    required this.phase,
+    required this.classification,
     required this.recordedAt,
   });
 }

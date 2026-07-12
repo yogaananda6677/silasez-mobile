@@ -12,17 +12,19 @@ class LoginNotifier extends StateNotifier<RequestState<UserEntity>> {
   final SessionNotifier _sessionNotifier;
 
   LoginNotifier(this._authRepository, this._sessionNotifier)
-      : super(const RequestInitial());
+    : super(const RequestInitial());
 
   Future<void> login({
     required String email,
     required String password,
+    required bool rememberMe,
   }) async {
     state = const RequestLoading();
     try {
       final user = await _authRepository.login(
         email: email,
         password: password,
+        rememberMe: rememberMe,
       );
       _sessionNotifier.setActiveUser(user);
       state = RequestSuccess(user);
@@ -34,11 +36,18 @@ class LoginNotifier extends StateNotifier<RequestState<UserEntity>> {
   }
 
   void reset() => state = const RequestInitial();
+
+  Future<({String? email, bool rememberMe})> getSavedLogin() async {
+    return (
+      email: await _authRepository.getRememberedEmail(),
+      rememberMe: await _authRepository.shouldRememberLogin(),
+    );
+  }
 }
 
 final loginNotifierProvider =
     StateNotifierProvider<LoginNotifier, RequestState<UserEntity>>((ref) {
-  final repository = ref.watch(authRepositoryProvider);
-  final sessionNotifier = ref.watch(sessionNotifierProvider.notifier);
-  return LoginNotifier(repository, sessionNotifier);
-});
+      final repository = ref.watch(authRepositoryProvider);
+      final sessionNotifier = ref.watch(sessionNotifierProvider.notifier);
+      return LoginNotifier(repository, sessionNotifier);
+    });

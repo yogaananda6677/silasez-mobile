@@ -13,7 +13,7 @@ class ApiEndpoints {
   /// - HP fisik / device -> IP LAN komputer yang menjalankan backend (mis. 192.168.1.10)
   static String get baseUrl {
     if (Platform.isAndroid) {
-      return 'http://192.168.1.9:8002';
+      return 'https://silasez.skilllens.my.id';
     }
     return 'http://127.0.0.1:8002';
   }
@@ -54,6 +54,7 @@ class ApiEndpoints {
   // Chat
   static const String chatRooms = '/chat/rooms';
   static String chatMessages(String roomId) => '/chat/$roomId/messages';
+  static String chatAttachments(String roomId) => '/chat/$roomId/attachments';
   static String chatRoomClose(String roomId) => '/chat/$roomId/close';
 
   /// Base URL untuk koneksi WebSocket, diturunkan dari [baseUrl] dengan
@@ -72,6 +73,19 @@ class ApiEndpoints {
 
   // Users - Pakar (untuk modal pilih pakar)
   static const String pakarList = '/users/pakar';
+
+  // Admin
+  static const String adminOverview = '/admin/overview';
+  static const String adminPakar = '/admin/pakar';
+  static const String adminPendingDevices = '/admin/devices/pending';
+  static String adminApproveDevice(String sensorId) =>
+      '/admin/devices/$sensorId/approve';
+
+  // Notifications
+  static const String notifications = '/notifications';
+  static String notificationRead(String id) => '$notifications/$id/read';
+  static const String notificationsReadAll = '$notifications/read-all';
+  static const String notificationDevices = '$notifications/devices';
 
   // Monitoring peternakan untuk role pakar.
   static const String pakarPeternakan = '/pakar/peternakan';

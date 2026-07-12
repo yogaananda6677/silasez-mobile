@@ -15,7 +15,8 @@ sealed class AppException implements Exception {
 /// Tidak ada koneksi internet / request timeout.
 class NetworkException extends AppException {
   const NetworkException([
-    super.message = 'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
+    super.message =
+        'Tidak dapat terhubung ke server. Periksa koneksi internet Anda.',
   ]);
 }
 

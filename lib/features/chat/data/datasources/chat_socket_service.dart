@@ -34,9 +34,17 @@ class ChatSocketService {
   bool _manuallyClosed = false;
 
   final _messageEventController = StreamController<void>.broadcast();
+  final _typingStartController = StreamController<void>.broadcast();
+  final _aiChunkController = StreamController<String>.broadcast();
+  final _typingEndController = StreamController<void>.broadcast();
+  final _typingErrorController = StreamController<String>.broadcast();
 
   /// Emit setiap kali ada event `new_message` dari server.
   Stream<void> get onNewMessage => _messageEventController.stream;
+  Stream<void> get onTypingStart => _typingStartController.stream;
+  Stream<String> get onAiChunk => _aiChunkController.stream;
+  Stream<void> get onTypingEnd => _typingEndController.stream;
+  Stream<String> get onTypingError => _typingErrorController.stream;
 
   void connect(String roomId) {
     _roomId = roomId;
@@ -57,6 +65,16 @@ class ChatSocketService {
             final data = jsonDecode(raw as String) as Map<String, dynamic>;
             if (data['type'] == 'new_message') {
               _messageEventController.add(null);
+            } else if (data['type'] == 'typing_start') {
+              _typingStartController.add(null);
+            } else if (data['type'] == 'ai_chunk') {
+              _aiChunkController.add(data['delta']?.toString() ?? '');
+            } else if (data['type'] == 'typing_end') {
+              _typingEndController.add(null);
+            } else if (data['type'] == 'typing_error') {
+              _typingErrorController.add(
+                data['message']?.toString() ?? 'Gemini gagal merespons.',
+              );
             }
           } catch (e) {
             AppLogger.e('ChatSocketService: payload tidak valid', e);
@@ -94,5 +112,9 @@ class ChatSocketService {
   void dispose() {
     disconnect();
     _messageEventController.close();
+    _typingStartController.close();
+    _aiChunkController.close();
+    _typingEndController.close();
+    _typingErrorController.close();
   }
 }

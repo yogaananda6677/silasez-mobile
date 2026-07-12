@@ -35,10 +35,7 @@ class ProfileMenuTile extends StatelessWidget {
             Icon(icon, size: 20, color: color),
             const SizedBox(width: 14),
             Expanded(
-              child: Text(
-                label,
-                style: TextStyle(fontSize: 14, color: color),
-              ),
+              child: Text(label, style: TextStyle(fontSize: 14, color: color)),
             ),
             if (showChevron)
               const Icon(

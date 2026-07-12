@@ -65,8 +65,9 @@ class SiloListPage extends ConsumerWidget {
 
     if (confirmed != true || !context.mounted) return;
 
-    final errorMessage =
-        await ref.read(siloListNotifierProvider(peternakanId).notifier).delete(silo.id);
+    final errorMessage = await ref
+        .read(siloListNotifierProvider(peternakanId).notifier)
+        .delete(silo.id);
 
     if (!context.mounted) return;
 
@@ -104,8 +105,10 @@ class SiloListPage extends ConsumerWidget {
           return _SiloListBody(
             peternakanId: peternakanId,
             onAdd: () => _openForm(context, ref, peternakanId),
-            onEdit: (silo) => _openForm(context, ref, peternakanId, initialData: silo),
-            onDelete: (silo) => _confirmDelete(context, ref, peternakanId, silo),
+            onEdit: (silo) =>
+                _openForm(context, ref, peternakanId, initialData: silo),
+            onDelete: (silo) =>
+                _confirmDelete(context, ref, peternakanId, silo),
           );
         },
       ),
@@ -136,11 +139,13 @@ class _SiloListBody extends ConsumerWidget {
         child: const Icon(Icons.add),
       ),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(siloListNotifierProvider(peternakanId).notifier).refresh(),
+        onRefresh: () =>
+            ref.read(siloListNotifierProvider(peternakanId).notifier).refresh(),
         child: AsyncStateView<List<SiloEntity>>(
           state: state,
           isEmpty: (data) => data.isEmpty,
-          onRetry: () => ref.read(siloListNotifierProvider(peternakanId).notifier).load(),
+          onRetry: () =>
+              ref.read(siloListNotifierProvider(peternakanId).notifier).load(),
           emptyWidget: _EmptyState(onAdd: onAdd),
           onSuccess: (context, list) {
             return ListView.separated(
@@ -176,7 +181,11 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.propane_tank_outlined, size: 56, color: AppColors.textSecondary),
+            const Icon(
+              Icons.propane_tank_outlined,
+              size: 56,
+              color: AppColors.textSecondary,
+            ),
             const SizedBox(height: 16),
             const Text(
               'Belum ada silo',

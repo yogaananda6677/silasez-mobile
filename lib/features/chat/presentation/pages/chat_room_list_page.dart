@@ -75,24 +75,35 @@ class _ChatRoomListPageState extends ConsumerState<ChatRoomListPage> {
       _ => null,
     };
     final isPeternak = role == _rolePeternak;
+    final currentUserId = switch (sessionState) {
+      RequestSuccess(:final data) => data?.id,
+      _ => null,
+    };
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('Chat')),
       body: RefreshIndicator(
-        onRefresh: () => ref.read(chatRoomListNotifierProvider.notifier).refresh(),
+        onRefresh: () =>
+            ref.read(chatRoomListNotifierProvider.notifier).refresh(),
         child: AsyncStateView<List<ChatRoomEntity>>(
           state: roomsState,
-          onRetry: () => ref.read(chatRoomListNotifierProvider.notifier).loadRooms(),
+          onRetry: () =>
+              ref.read(chatRoomListNotifierProvider.notifier).loadRooms(),
           isEmpty: (data) => data.isEmpty,
           onSuccess: (context, rooms) {
             return ListView.separated(
               physics: const AlwaysScrollableScrollPhysics(),
               itemCount: rooms.length,
-              separatorBuilder: (_, __) => const Divider(height: 1),
+              separatorBuilder: (_, _) => const Divider(height: 1),
               itemBuilder: (context, index) {
                 final room = rooms[index];
-                return ChatRoomTile(room: room, onTap: () => _openRoom(room));
+                return ChatRoomTile(
+                  room: room,
+                  currentUserRole: role,
+                  currentUserId: currentUserId,
+                  onTap: () => _openRoom(room),
+                );
               },
             );
           },
@@ -100,10 +111,10 @@ class _ChatRoomListPageState extends ConsumerState<ChatRoomListPage> {
       ),
       floatingActionButton: isPeternak
           ? FloatingActionButton.extended(
-        onPressed: _openPakarPicker,
-        icon: const Icon(Icons.support_agent_rounded),
-        label: const Text('Tanya Pakar'),
-      )
+              onPressed: _openPakarPicker,
+              icon: const Icon(Icons.support_agent_rounded),
+              label: const Text('Tanya Pakar'),
+            )
           : null,
     );
   }

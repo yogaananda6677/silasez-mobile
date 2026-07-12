@@ -23,10 +23,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
     final state = ref.watch(historyNotifierProvider);
     return Scaffold(
       appBar: AppBar(
-        leading: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Image.asset('assets/images/silaze.png'),
-        ),
+        automaticallyImplyLeading: false,
         title: const Text('Riwayat Fermentasi'),
         actions: [
           IconButton(

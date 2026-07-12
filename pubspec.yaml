@@ -40,6 +40,12 @@ dependencies:
 
   # Logging (pengganti print())
   logger: ^2.5.0
+  flutter_markdown: ^0.7.7+1
+  file_picker: ^11.0.2
+  url_launcher: ^6.3.2
+  flutter_local_notifications: ^19.5.0
+  firebase_core: ^4.11.0
+  firebase_messaging: ^16.4.1
 
 dev_dependencies:
   flutter_test:
@@ -50,6 +56,13 @@ dev_dependencies:
   # Code generator untuk json_serializable
   build_runner: ^2.4.13
   json_serializable: ^6.9.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/images/logo.png"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/images/logo.png"
 
 flutter:
   uses-material-design: true

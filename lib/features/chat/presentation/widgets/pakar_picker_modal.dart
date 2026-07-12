@@ -53,7 +53,10 @@ class _PakarPickerModalState extends ConsumerState<PakarPickerModal> {
         context.push(AppRouter.chatConversation, extra: room);
       } else if (next is RequestFailure<ChatRoomEntity>) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.message), backgroundColor: AppColors.error),
+          SnackBar(
+            content: Text(next.message),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     });
@@ -106,22 +109,30 @@ class _PakarPickerModalState extends ConsumerState<PakarPickerModal> {
                       return ListView.separated(
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         itemCount: pakarList.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final pakar = pakarList[index];
                           return ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: AppColors.primary.withValues(alpha: 0.15),
+                              backgroundColor: AppColors.primary.withValues(
+                                alpha: 0.15,
+                              ),
                               backgroundImage: pakar.photoUrl != null
-                                  ? NetworkImage(ApiEndpoints.resolveMediaUrl(pakar.photoUrl!))
+                                  ? NetworkImage(
+                                      ApiEndpoints.resolveMediaUrl(
+                                        pakar.photoUrl!,
+                                      ),
+                                    )
                                   : null,
                               child: pakar.photoUrl == null
                                   ? Text(
-                                pakar.fullname.isNotEmpty
-                                    ? pakar.fullname[0].toUpperCase()
-                                    : '?',
-                                style: const TextStyle(color: AppColors.primary),
-                              )
+                                      pakar.fullname.isNotEmpty
+                                          ? pakar.fullname[0].toUpperCase()
+                                          : '?',
+                                      style: const TextStyle(
+                                        color: AppColors.primary,
+                                      ),
+                                    )
                                   : null,
                             ),
                             title: Text(pakar.fullname),
@@ -135,14 +146,15 @@ class _PakarPickerModalState extends ConsumerState<PakarPickerModal> {
                 ),
               ),
             ),
-            if (isCreating) const Padding(
-              padding: EdgeInsets.all(12),
-              child: SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
+            if (isCreating)
+              const Padding(
+                padding: EdgeInsets.all(12),
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2.5),
+                ),
               ),
-            ),
           ],
         ),
       ),

@@ -36,6 +36,7 @@ class FermentationSummaryEntity {
 
   final String fermentationStatus;
   final bool isLiveMonitoringActive;
+  final bool isMonitoringPhase;
   final List<SensorReadingEntity> sensors;
 
   const FermentationSummaryEntity({
@@ -55,6 +56,7 @@ class FermentationSummaryEntity {
     required this.isOverdue,
     required this.fermentationStatus,
     required this.isLiveMonitoringActive,
+    required this.isMonitoringPhase,
     required this.sensors,
   });
 }

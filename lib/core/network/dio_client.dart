@@ -68,7 +68,9 @@ class DioClient {
             // dipanggil langsung dari sini tanpa butuh BuildContext.
             showGlobalSnackBar(
               'Sesi Anda telah berakhir, silakan masuk kembali.',
-              backgroundColor: const Color(0xFFE53935), // atau pakai AppColors.error
+              backgroundColor: const Color(
+                0xFFE53935,
+              ), // atau pakai AppColors.error
             );
             AppRouter.router.go(AppRouter.login);
           }

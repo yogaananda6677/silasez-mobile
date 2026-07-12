@@ -22,6 +22,24 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _rememberMe = true;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(_loadSavedLogin);
+  }
+
+  Future<void> _loadSavedLogin() async {
+    final saved = await ref
+        .read(loginNotifierProvider.notifier)
+        .getSavedLogin();
+    if (!mounted) return;
+    setState(() {
+      _rememberMe = saved.rememberMe;
+      if (saved.email != null) _emailController.text = saved.email!;
+    });
+  }
 
   @override
   void dispose() {
@@ -54,9 +72,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
-    ref.read(loginNotifierProvider.notifier).login(
+    ref
+        .read(loginNotifierProvider.notifier)
+        .login(
           email: _emailController.text.trim(),
           password: _passwordController.text,
+          rememberMe: _rememberMe,
         );
   }
 
@@ -96,7 +117,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   'assets/images/bg_login.png',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
-                    return Container(color: AppColors.secondary.withValues(alpha: 0.3));
+                    return Container(
+                      color: AppColors.secondary.withValues(alpha: 0.3),
+                    );
                   },
                 ),
               ),
@@ -171,13 +194,29 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           ),
                         ),
 
+                        CheckboxListTile(
+                          value: _rememberMe,
+                          onChanged: isLoading
+                              ? null
+                              : (value) {
+                                  setState(() => _rememberMe = value ?? true);
+                                },
+                          contentPadding: EdgeInsets.zero,
+                          dense: true,
+                          controlAffinity: ListTileControlAffinity.leading,
+                          activeColor: AppColors.primary,
+                          title: const Text('Ingat saya di perangkat ini'),
+                        ),
+
                         Align(
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             onPressed: () {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 const SnackBar(
-                                  content: Text('Fitur lupa kata sandi belum tersedia'),
+                                  content: Text(
+                                    'Fitur lupa kata sandi belum tersedia',
+                                  ),
                                 ),
                               );
                             },

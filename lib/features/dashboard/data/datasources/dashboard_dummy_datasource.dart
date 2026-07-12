@@ -48,11 +48,11 @@ class DashboardDummyDataSource {
         type: SensorType.ph,
       ),
       SensorReadingEntity(
-        label: 'TEKANAN GAS',
+        label: 'DELTA GAS',
         value: '20',
         unit: '',
         status: 'Normal',
-        type: SensorType.methane,
+        type: SensorType.deltaGas,
       ),
     ];
   }

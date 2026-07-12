@@ -57,15 +57,21 @@ class _PeternakanFormPageState extends ConsumerState<PeternakanFormPage> {
   @override
   void initState() {
     super.initState();
-    _namaController = TextEditingController(text: widget.initialData?.nama ?? '');
-    _alamatController = TextEditingController(text: widget.initialData?.alamat ?? '');
-    _jenisTernakController =
-        TextEditingController(text: widget.initialData?.jenisTernak ?? '');
+    _namaController = TextEditingController(
+      text: widget.initialData?.nama ?? '',
+    );
+    _alamatController = TextEditingController(
+      text: widget.initialData?.alamat ?? '',
+    );
+    _jenisTernakController = TextEditingController(
+      text: widget.initialData?.jenisTernak ?? '',
+    );
     _jumlahTernakController = TextEditingController(
       text: widget.initialData?.jumlahTernak.toString() ?? '',
     );
-    _jenisPakanController =
-        TextEditingController(text: widget.initialData?.jenisPakan ?? '');
+    _jenisPakanController = TextEditingController(
+      text: widget.initialData?.jenisPakan ?? '',
+    );
     if (widget.initialData != null) {
       _pickedLocation = LatLng(
         widget.initialData!.latitude,
@@ -137,16 +143,18 @@ class _PeternakanFormPageState extends ConsumerState<PeternakanFormPage> {
       return;
     }
 
-    ref.read(peternakanFormNotifierProvider.notifier).submit(
-      existingId: widget.initialData?.id,
-      nama: _namaController.text.trim(),
-      alamat: _alamatController.text.trim(),
-      jenisTernak: _jenisTernakController.text.trim(),
-      jumlahTernak: int.parse(_jumlahTernakController.text.trim()),
-      jenisPakan: _jenisPakanController.text.trim(),
-      latitude: _pickedLocation!.latitude,
-      longitude: _pickedLocation!.longitude,
-    );
+    ref
+        .read(peternakanFormNotifierProvider.notifier)
+        .submit(
+          existingId: widget.initialData?.id,
+          nama: _namaController.text.trim(),
+          alamat: _alamatController.text.trim(),
+          jenisTernak: _jenisTernakController.text.trim(),
+          jumlahTernak: int.parse(_jumlahTernakController.text.trim()),
+          jenisPakan: _jenisPakanController.text.trim(),
+          latitude: _pickedLocation!.latitude,
+          longitude: _pickedLocation!.longitude,
+        );
   }
 
   @override
@@ -155,9 +163,11 @@ class _PeternakanFormPageState extends ConsumerState<PeternakanFormPage> {
       if (next is RequestSuccess<PeternakanEntity>) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(_isEditing
-                ? 'Data peternakan berhasil diperbarui'
-                : 'Peternakan berhasil ditambahkan'),
+            content: Text(
+              _isEditing
+                  ? 'Data peternakan berhasil diperbarui'
+                  : 'Peternakan berhasil ditambahkan',
+            ),
             backgroundColor: AppColors.success,
           ),
         );
@@ -168,12 +178,16 @@ class _PeternakanFormPageState extends ConsumerState<PeternakanFormPage> {
         }
       } else if (next is RequestFailure<PeternakanEntity>) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.message), backgroundColor: AppColors.error),
+          SnackBar(
+            content: Text(next.message),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     });
 
-    final isSubmitting = ref.watch(peternakanFormNotifierProvider) is RequestLoading;
+    final isSubmitting =
+        ref.watch(peternakanFormNotifierProvider) is RequestLoading;
 
     return Scaffold(
       appBar: AppBar(
@@ -201,7 +215,10 @@ class _PeternakanFormPageState extends ConsumerState<PeternakanFormPage> {
                 const SizedBox(height: 4),
                 const Text(
                   'Tap di peta untuk menandai titik lokasi peternakan Anda.',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 13,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 SizedBox(
@@ -263,7 +280,9 @@ class _PeternakanFormPageState extends ConsumerState<PeternakanFormPage> {
                 SizedBox(
                   width: double.infinity,
                   child: PrimaryButton(
-                    label: _isEditing ? 'Simpan Perubahan' : 'Simpan Peternakan',
+                    label: _isEditing
+                        ? 'Simpan Perubahan'
+                        : 'Simpan Peternakan',
                     isLoading: isSubmitting,
                     onPressed: _submit,
                   ),
@@ -332,9 +351,12 @@ class _CoordinateDisplay extends StatelessWidget {
             child: Text(
               hasLocation
                   ? 'Lat: ${location!.latitude.toStringAsFixed(6)}, '
-                  'Long: ${location!.longitude.toStringAsFixed(6)}'
+                        'Long: ${location!.longitude.toStringAsFixed(6)}'
                   : 'Belum ada titik lokasi dipilih',
-              style: const TextStyle(fontSize: 13, color: AppColors.textSecondary),
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.textSecondary,
+              ),
             ),
           ),
         ],

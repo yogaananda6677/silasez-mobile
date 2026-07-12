@@ -35,5 +35,5 @@ class ChangePasswordNotifier extends StateNotifier<RequestState<bool>> {
 
 final changePasswordNotifierProvider =
     StateNotifierProvider<ChangePasswordNotifier, RequestState<bool>>((ref) {
-  return ChangePasswordNotifier(ref);
-});
+      return ChangePasswordNotifier(ref);
+    });

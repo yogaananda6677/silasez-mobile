@@ -2,103 +2,266 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/constants/app_colors.dart';
-import '../../../../core/state/request_state.dart';
 import '../../../../core/widgets/async_state_view.dart';
-import '../../../auth/presentation/providers/session_notifier.dart';
-import '../../domain/entities/admin_summary_entity.dart';
-import '../providers/admin_dashboard_notifier.dart';
-import '../widgets/activity_timeline_tile.dart';
+import '../../../admin/domain/entities/admin_overview_entity.dart';
+import '../../../admin/presentation/providers/admin_notifier.dart';
+import '../../../admin/presentation/widgets/admin_farm_card.dart';
+import '../../../admin/presentation/widgets/approve_device_dialog.dart';
+import '../../../admin/presentation/widgets/create_pakar_dialog.dart';
 import '../widgets/admin_stat_card.dart';
-import '../widgets/attention_alert_card.dart';
 import '../widgets/dashboard_app_bar.dart';
-import '../widgets/user_status_tile.dart';
 
-/// Dashboard untuk role `admin`, sesuai desain referensi ringkasan
-/// pengguna & aktivitas lintas peternakan.
 class AdminDashboardPage extends ConsumerWidget {
   const AdminDashboardPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(adminDashboardNotifierProvider);
-    final sessionState = ref.watch(sessionNotifierProvider);
-
-    final userFullname = switch (sessionState) {
-      RequestSuccess(:final data) => data?.fullname ?? 'Admin',
-      _ => 'Admin',
-    };
-
+    final state = ref.watch(adminNotifierProvider);
     return Scaffold(
-      appBar: DashboardAppBar(
-        title: 'SilaseZ Admin',
-        avatarInitial: userFullname.isNotEmpty ? userFullname[0] : 'A',
-      ),
+      appBar: const DashboardAppBar(title: 'SilaseZ Admin'),
       body: RefreshIndicator(
-        onRefresh: () =>
-            ref.read(adminDashboardNotifierProvider.notifier).refresh(),
-        child: AsyncStateView<AdminSummaryEntity>(
+        onRefresh: () => ref.read(adminNotifierProvider.notifier).load(),
+        child: AsyncStateView<AdminDashboardData>(
           state: state,
-          onRetry: () =>
-              ref.read(adminDashboardNotifierProvider.notifier).load(),
-          onSuccess: (context, summary) {
-            return ListView(
-              padding: const EdgeInsets.all(16),
+          onRetry: () => ref.read(adminNotifierProvider.notifier).load(),
+          onSuccess: (context, data) => _AdminContent(data: data),
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () async {
+          final created = await showCreatePakarDialog(context);
+          if (created == true && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Akun pakar berhasil dibuat.')),
+            );
+          }
+        },
+        icon: const Icon(Icons.person_add_alt_1),
+        label: const Text('Tambah Pakar'),
+      ),
+    );
+  }
+}
+
+class _AdminContent extends StatelessWidget {
+  final AdminDashboardData data;
+
+  const _AdminContent({required this.data});
+
+  @override
+  Widget build(BuildContext context) {
+    final overview = data.overview;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+      children: [
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final columns = constraints.maxWidth >= 700 ? 4 : 2;
+            final width =
+                (constraints.maxWidth - (12 * (columns - 1))) / columns;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: AdminStatCard(
-                        icon: Icons.people_outline,
-                        iconColor: AppColors.textSecondary,
-                        value: '${summary.totalUsers}',
-                        label: 'Total Pengguna',
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: AdminStatCard(
-                        icon: Icons.bolt_outlined,
-                        iconColor: AppColors.warning,
-                        value: '${summary.activeSessions}',
-                        label: 'Sesi Aktif',
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                AttentionAlertCard(count: summary.needsAttentionCount),
-                const SizedBox(height: 20),
-                Text(
-                  'Status Pengguna',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                SizedBox(
+                  width: width,
+                  child: AdminStatCard(
+                    icon: Icons.people_outline,
+                    iconColor: AppColors.primary,
+                    value: '${overview.totalUsers}',
+                    label: 'Pengguna',
                   ),
                 ),
-                const SizedBox(height: 4),
-                ...summary.userStatuses.map(
-                  (u) => UserStatusTile(
-                    name: u.name,
-                    statusLabel: u.statusLabel,
-                    level: u.level,
+                SizedBox(
+                  width: width,
+                  child: AdminStatCard(
+                    icon: Icons.agriculture_outlined,
+                    iconColor: AppColors.darkGreen,
+                    value: '${overview.totalFarms}',
+                    label: 'Peternakan',
                   ),
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  'Aktivitas Terbaru',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
+                SizedBox(
+                  width: width,
+                  child: AdminStatCard(
+                    icon: Icons.propane_tank_outlined,
+                    iconColor: AppColors.warning,
+                    value: '${overview.totalSilos}',
+                    label: 'Silo',
                   ),
                 ),
-                const SizedBox(height: 12),
-                for (int i = 0; i < summary.recentActivities.length; i++)
-                  ActivityTimelineTile(
-                    activity: summary.recentActivities[i],
-                    isLast: i == summary.recentActivities.length - 1,
+                SizedBox(
+                  width: width,
+                  child: AdminStatCard(
+                    icon: Icons.autorenew_rounded,
+                    iconColor: AppColors.secondary,
+                    value: '${overview.activeCycles}',
+                    label: 'Sesi Aktif',
                   ),
+                ),
               ],
             );
           },
         ),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Perangkat Menunggu Approval',
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+              ),
+            ),
+            _CountBadge(count: data.pendingDevices.length),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (data.pendingDevices.isEmpty)
+          const _EmptyPanel(
+            icon: Icons.verified_outlined,
+            message: 'Tidak ada perangkat yang menunggu approval.',
+          )
+        else
+          for (final device in data.pendingDevices)
+            Card(
+              margin: const EdgeInsets.only(bottom: 10),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        const CircleAvatar(child: Icon(Icons.sensors_outlined)),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                device.deviceId,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              Text(
+                                '${device.type} • ${device.name}',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton.tonalIcon(
+                      onPressed: overview.totalSilos == 0
+                          ? null
+                          : () async {
+                              final approved = await showApproveDeviceDialog(
+                                context: context,
+                                device: device,
+                                farms: overview.farms,
+                              );
+                              if (approved == true && context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Perangkat berhasil dihubungkan ke silo.',
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
+                      icon: const Icon(Icons.link_rounded, size: 18),
+                      label: const Text('Hubungkan ke Silo'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        const SizedBox(height: 24),
+        Text(
+          'Semua Peternakan',
+          style: Theme.of(
+            context,
+          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Buka kartu untuk melihat pemilik, informasi ternak, dan daftar silo.',
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        ),
+        const SizedBox(height: 12),
+        if (overview.farms.isEmpty)
+          const _EmptyPanel(
+            icon: Icons.agriculture_outlined,
+            message: 'Belum ada peternakan terdaftar.',
+          )
+        else
+          for (final farm in overview.farms) AdminFarmCard(farm: farm),
+      ],
+    );
+  }
+}
+
+class _CountBadge extends StatelessWidget {
+  final int count;
+  const _CountBadge({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.warning.withValues(alpha: .15),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        '$count',
+        style: const TextStyle(
+          color: AppColors.warning,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyPanel extends StatelessWidget {
+  final IconData icon;
+  final String message;
+  const _EmptyPanel({required this.icon, required this.message});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        border: Border.all(color: AppColors.border),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, color: AppColors.textSecondary),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(color: AppColors.textSecondary),
+            ),
+          ),
+        ],
       ),
     );
   }

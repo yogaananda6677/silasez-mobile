@@ -35,6 +35,8 @@ class CreateRoomNotifier extends StateNotifier<RequestState<ChatRoomEntity>> {
 }
 
 final createRoomNotifierProvider =
-StateNotifierProvider<CreateRoomNotifier, RequestState<ChatRoomEntity>>((ref) {
-  return CreateRoomNotifier(ref);
-});
+    StateNotifierProvider<CreateRoomNotifier, RequestState<ChatRoomEntity>>((
+      ref,
+    ) {
+      return CreateRoomNotifier(ref);
+    });

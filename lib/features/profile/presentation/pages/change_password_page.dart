@@ -63,7 +63,9 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
   void _submit() {
     if (!_formKey.currentState!.validate()) return;
 
-    ref.read(changePasswordNotifierProvider.notifier).submit(
+    ref
+        .read(changePasswordNotifierProvider.notifier)
+        .submit(
           oldPassword: _oldPasswordController.text,
           newPassword: _newPasswordController.text,
         );
@@ -79,12 +81,16 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
         Navigator.of(context).pop();
       } else if (next is RequestFailure<bool>) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(next.message), backgroundColor: AppColors.error),
+          SnackBar(
+            content: Text(next.message),
+            backgroundColor: AppColors.error,
+          ),
         );
       }
     });
 
-    final isLoading = ref.watch(changePasswordNotifierProvider) is RequestLoading;
+    final isLoading =
+        ref.watch(changePasswordNotifierProvider) is RequestLoading;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Ubah Kata Sandi')),
@@ -102,9 +108,11 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
                 obscureText: _obscureOld,
                 validator: _validateOldPassword,
                 suffixIcon: IconButton(
-                  icon: Icon(_obscureOld
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined),
+                  icon: Icon(
+                    _obscureOld
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
                   onPressed: () => setState(() => _obscureOld = !_obscureOld),
                 ),
               ),
@@ -116,9 +124,11 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
                 obscureText: _obscureNew,
                 validator: _validateNewPassword,
                 suffixIcon: IconButton(
-                  icon: Icon(_obscureNew
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined),
+                  icon: Icon(
+                    _obscureNew
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
                   onPressed: () => setState(() => _obscureNew = !_obscureNew),
                 ),
               ),
@@ -130,9 +140,11 @@ class _ChangePasswordPageState extends ConsumerState<ChangePasswordPage> {
                 obscureText: _obscureConfirm,
                 validator: _validateConfirmPassword,
                 suffixIcon: IconButton(
-                  icon: Icon(_obscureConfirm
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined),
+                  icon: Icon(
+                    _obscureConfirm
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
                   onPressed: () =>
                       setState(() => _obscureConfirm = !_obscureConfirm),
                 ),

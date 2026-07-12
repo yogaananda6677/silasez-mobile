@@ -70,11 +70,12 @@ class HistoryRepository {
       siloId: json['silo_id'] as String,
       siloName: json['silo_nama'] as String? ?? '-',
       temperature: number('temperature'),
-      humidity: number('humidity'),
+      waterContent: number('water_content'),
       ph: number('ph'),
-      methane: number('methane'),
-      ammonia: number('ammonia'),
-      co2: number('co2'),
+      deltaGas: number('delta_gas'),
+      fermentationDay: (json['fermentation_day'] as num?)?.toInt(),
+      phase: json['phase'] as String? ?? 'monitoring',
+      classification: json['classification'] as String?,
       recordedAt: DateTime.parse(json['recorded_at'] as String).toLocal(),
     );
   }

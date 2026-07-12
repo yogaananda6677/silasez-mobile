@@ -14,11 +14,10 @@ SiloModel _$SiloModelFromJson(Map<String, dynamic> json) => SiloModel(
   status: json['status'] as String,
 );
 
-Map<String, dynamic> _$SiloModelToJson(SiloModel instance) =>
-    <String, dynamic>{
-      'id': instance.id,
-      'peternakan_id': instance.peternakanId,
-      'nama': instance.nama,
-      'kapasitas': instance.kapasitas,
-      'status': instance.status,
-    };
+Map<String, dynamic> _$SiloModelToJson(SiloModel instance) => <String, dynamic>{
+  'id': instance.id,
+  'peternakan_id': instance.peternakanId,
+  'nama': instance.nama,
+  'kapasitas': instance.kapasitas,
+  'status': instance.status,
+};

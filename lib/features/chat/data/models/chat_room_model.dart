@@ -38,6 +38,24 @@ class ChatRoomModel {
   @JsonKey(name: 'pakar_photo_url')
   final String? photoUrl;
 
+  @JsonKey(name: 'peternak_photo_url')
+  final String? peternakPhotoUrl;
+
+  @JsonKey(name: 'peternak_name')
+  final String? peternakName;
+
+  @JsonKey(name: 'pakar_name')
+  final String? pakarName;
+
+  @JsonKey(name: 'unread_count', defaultValue: 0)
+  final int unreadCount;
+
+  @JsonKey(name: 'last_message_sender_id')
+  final String? lastMessageSenderId;
+
+  @JsonKey(name: 'last_message_is_read')
+  final bool? lastMessageIsRead;
+
   const ChatRoomModel({
     required this.id,
     required this.peternakId,
@@ -49,6 +67,12 @@ class ChatRoomModel {
     required this.lastMessageAt,
     required this.createdAt,
     this.photoUrl,
+    this.peternakPhotoUrl,
+    this.peternakName,
+    this.pakarName,
+    this.unreadCount = 0,
+    this.lastMessageSenderId,
+    this.lastMessageIsRead,
   });
 
   factory ChatRoomModel.fromJson(Map<String, dynamic> json) =>
@@ -67,5 +91,11 @@ class ChatRoomModel {
     lastMessageAt: lastMessageAt,
     createdAt: createdAt,
     photoUrl: photoUrl,
+    peternakPhotoUrl: peternakPhotoUrl,
+    peternakName: peternakName,
+    pakarName: pakarName,
+    unreadCount: unreadCount,
+    lastMessageSenderId: lastMessageSenderId,
+    lastMessageIsRead: lastMessageIsRead,
   );
 }

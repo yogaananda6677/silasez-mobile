@@ -43,7 +43,7 @@ class HistoryNotifier
 }
 
 final historyNotifierProvider =
-    StateNotifierProvider<
+    StateNotifierProvider.autoDispose<
       HistoryNotifier,
       RequestState<FermentationHistoryEntity>
     >((ref) => HistoryNotifier(ref));

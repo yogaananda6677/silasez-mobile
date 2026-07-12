@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/state/request_state.dart';
+import '../../../../core/notifications/push_notification_service.dart';
 import '../../domain/entities/user_entity.dart';
 import '../../domain/repositories/auth_repository.dart';
 import 'auth_providers.dart';
@@ -15,8 +18,10 @@ import 'auth_providers.dart';
 /// - Failure  -> gagal membaca storage (anggap tidak ada sesi)
 class SessionNotifier extends StateNotifier<RequestState<UserEntity?>> {
   final AuthRepository _authRepository;
+  final PushNotificationService _pushNotifications;
 
-  SessionNotifier(this._authRepository) : super(const RequestInitial());
+  SessionNotifier(this._authRepository, this._pushNotifications)
+    : super(const RequestInitial());
 
   Future<void> checkSession() async {
     state = const RequestLoading();
@@ -28,6 +33,7 @@ class SessionNotifier extends StateNotifier<RequestState<UserEntity?>> {
       }
       final user = await _authRepository.getSavedUser();
       state = RequestSuccess(user);
+      if (user != null) unawaited(_pushNotifications.syncToken());
     } catch (_) {
       state = const RequestSuccess(null);
     }
@@ -37,9 +43,11 @@ class SessionNotifier extends StateNotifier<RequestState<UserEntity?>> {
   /// (mis. Home) langsung tahu siapa user yang aktif tanpa fetch ulang.
   void setActiveUser(UserEntity user) {
     state = RequestSuccess(user);
+    unawaited(_pushNotifications.syncToken());
   }
 
   Future<void> logout() async {
+    await _pushNotifications.unregisterToken();
     await _authRepository.logout();
     state = const RequestSuccess(null);
   }
@@ -47,6 +55,8 @@ class SessionNotifier extends StateNotifier<RequestState<UserEntity?>> {
 
 final sessionNotifierProvider =
     StateNotifierProvider<SessionNotifier, RequestState<UserEntity?>>((ref) {
-  final repository = ref.watch(authRepositoryProvider);
-  return SessionNotifier(repository);
-});
+      final repository = ref.watch(authRepositoryProvider);
+      final pushNotifications = PushNotificationService(ref.watch(dioProvider));
+      ref.onDispose(pushNotifications.dispose);
+      return SessionNotifier(repository, pushNotifications);
+    });
