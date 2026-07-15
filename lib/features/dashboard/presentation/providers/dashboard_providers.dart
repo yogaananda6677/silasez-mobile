@@ -7,6 +7,7 @@ import '../../data/datasources/dashboard_dummy_datasource.dart';
 import '../../data/datasources/dashboard_remote_datasource.dart';
 import '../../data/repositories/dashboard_repository_impl.dart';
 import '../../domain/repositories/dashboard_repository.dart';
+import '../../domain/entities/sensor_chart_entity.dart';
 
 final dashboardDummyDataSourceProvider = Provider<DashboardDummyDataSource>((
   ref,
@@ -35,3 +36,24 @@ final dashboardRepositoryProvider = Provider<DashboardRepository>((ref) {
     remoteDataSource,
   );
 });
+
+typedef SensorChartQuery = ({
+  String siloId,
+  int dayFrom,
+  int dayTo,
+  int? selectedDay,
+  String? fermentationCycleId,
+});
+
+final sensorChartProvider = FutureProvider.autoDispose
+    .family<SensorChartEntity, SensorChartQuery>((ref, query) {
+      return ref
+          .watch(dashboardRepositoryProvider)
+          .getSensorChart(
+            siloId: query.siloId,
+            dayFrom: query.dayFrom,
+            dayTo: query.dayTo,
+            selectedDay: query.selectedDay,
+            fermentationCycleId: query.fermentationCycleId,
+          );
+    });

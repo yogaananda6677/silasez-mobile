@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/constants/app_colors.dart';
 import '../../../history/domain/entities/history_entity.dart';
 import '../../../history/presentation/widgets/history_reading_card.dart';
+import '../../../dashboard/presentation/widgets/sensor_history_chart_card.dart';
 import '../../domain/entities/pakar_monitoring_entity.dart';
 import '../providers/pakar_providers.dart';
 
@@ -88,6 +89,11 @@ class _HistoryList extends StatelessWidget {
         Text(
           '${silo.capacity} kg • Riwayat pembacaan sensor',
           style: const TextStyle(color: AppColors.textSecondary),
+        ),
+        const SizedBox(height: 18),
+        SensorHistoryChartCard(
+          siloId: silo.id,
+          title: 'Analisis Grafik ${silo.name}',
         ),
         const SizedBox(height: 18),
         if (readings.isEmpty)

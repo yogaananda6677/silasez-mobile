@@ -8,11 +8,11 @@ import '../../../auth/presentation/providers/session_notifier.dart';
 import '../../domain/entities/fermentation_summary_entity.dart';
 import '../providers/peternak_dashboard_notifier.dart';
 import '../widgets/dashboard_app_bar.dart';
-import '../widgets/fermentation_day_tracker.dart';
 import '../widgets/fermentation_empty_state_card.dart';
 import '../widgets/fermentation_progress_card.dart';
 import '../widgets/finish_fermentation_dialog.dart';
 import '../widgets/sensor_info_card.dart';
+import '../widgets/sensor_history_chart_card.dart';
 import '../widgets/silo_switcher_sheet.dart';
 import '../widgets/start_fermentation_sheet.dart';
 import '../widgets/status_banner_card.dart';
@@ -196,9 +196,10 @@ class PeternakDashboardPage extends ConsumerWidget {
                   ),
                 if (summary.hasActiveFermentation) ...[
                   const SizedBox(height: 16),
-                  FermentationDayTracker(
-                    currentDay: summary.currentDay,
-                    totalDay: summary.totalDay,
+                  SensorHistoryChartCard(
+                    siloId: summary.selectedSiloId!,
+                    fermentationCycleId: summary.cycleId,
+                    title: 'Grafik Fermentasi ${summary.siloName}',
                   ),
                 ],
               ],

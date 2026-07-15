@@ -66,7 +66,7 @@ class HistoryReadingCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 13),
                     Wrap(
-                      spacing: 16,
+                      spacing: 12,
                       runSpacing: 12,
                       children: [
                         _Metric(
@@ -84,10 +84,14 @@ class HistoryReadingCard extends StatelessWidget {
                         ),
                         _Metric(
                           Icons.air,
-                          _one(reading.deltaGas),
+                          _gas(reading.deltaGas),
                           label: 'Δ Gas',
                         ),
                       ],
+                    ),
+                    const SizedBox(height: 13),
+                    _ClassificationBadge(
+                      classification: reading.classification,
                     ),
                   ],
                 ),
@@ -100,6 +104,10 @@ class HistoryReadingCard extends StatelessWidget {
   }
 
   String _one(double value) => value.toStringAsFixed(1);
+
+  String _gas(double value) => value == value.roundToDouble()
+      ? value.toStringAsFixed(0)
+      : value.toStringAsFixed(1);
 }
 
 class _Metric extends StatelessWidget {
@@ -112,19 +120,64 @@ class _Metric extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 82,
+      width: 132,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(icon, size: 16, color: AppColors.textSecondary),
           const SizedBox(width: 5),
-          Flexible(
+          Expanded(
             child: Text(
               label == null ? value : '$label $value',
-              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
               style: Theme.of(
                 context,
               ).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ClassificationBadge extends StatelessWidget {
+  final String? classification;
+
+  const _ClassificationBadge({required this.classification});
+
+  @override
+  Widget build(BuildContext context) {
+    final output = classification?.trim();
+    final hasOutput = output != null && output.isNotEmpty;
+    final normalized = output?.toLowerCase() ?? '';
+    final needsAttention =
+        normalized.contains('waspada') || normalized.contains('gagal');
+    final color = needsAttention ? AppColors.warning : AppColors.primary;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: .1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            needsAttention
+                ? Icons.warning_amber_rounded
+                : Icons.fact_check_outlined,
+            size: 15,
+            color: color,
+          ),
+          const SizedBox(width: 6),
+          Text(
+            'Output: ${hasOutput ? output : 'Monitoring'}',
+            style: TextStyle(
+              color: color,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],

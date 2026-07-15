@@ -7,6 +7,7 @@ import '../../../silo/domain/repositories/silo_repository.dart';
 import '../../domain/entities/admin_summary_entity.dart';
 import '../../domain/entities/fermentation_summary_entity.dart';
 import '../../domain/entities/sensor_reading_entity.dart';
+import '../../domain/entities/sensor_chart_entity.dart';
 import '../../domain/repositories/dashboard_repository.dart';
 import '../datasources/dashboard_dummy_datasource.dart';
 import '../datasources/dashboard_remote_datasource.dart';
@@ -165,7 +166,7 @@ class DashboardRepositoryImpl implements DashboardRepository {
       endDayName: activeCycle.endDayName,
       isOverdue: activeCycle.isOverdue,
       fermentationStatus: activeCycle.isOverdue
-          ? 'FERMENTASI TERLAMBAT SELESAI'
+          ? 'PERIODE FERMENTASI 21 HARI SELESAI'
           : 'FERMENTASI BERJALAN BAIK',
       isLiveMonitoringActive: latestReading != null,
       isMonitoringPhase: false,
@@ -212,6 +213,23 @@ class DashboardRepositoryImpl implements DashboardRepository {
         type: SensorType.deltaGas,
       ),
     ];
+  }
+
+  @override
+  Future<SensorChartEntity> getSensorChart({
+    required String siloId,
+    int dayFrom = 1,
+    int dayTo = 5,
+    int? selectedDay,
+    String? fermentationCycleId,
+  }) {
+    return _remoteDataSource.getSensorChart(
+      siloId: siloId,
+      dayFrom: dayFrom,
+      dayTo: dayTo,
+      selectedDay: selectedDay,
+      fermentationCycleId: fermentationCycleId,
+    );
   }
 
   @override
