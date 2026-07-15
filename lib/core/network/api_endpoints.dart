@@ -103,6 +103,7 @@ class ApiEndpoints {
   static String siloDetail(String siloId) => '/silo/$siloId';
   static String latestSiloSensor(String siloId) =>
       '/silo/$siloId/sensor/terbaru';
+  static String siloSensorChart(String siloId) => '/silo/$siloId/sensor/grafik';
 
   // Fermentasi (siklus fermentasi per silo)
   static String fermentasiMulai(String siloId) =>

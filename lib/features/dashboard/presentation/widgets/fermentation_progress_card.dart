@@ -63,6 +63,10 @@ class FermentationProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progress = totalDay == 0 ? 0.0 : currentDay / totalDay;
+    final hasReachedTarget = totalDay > 0 && currentDay >= totalDay;
+    final displayedDay = totalDay == 0
+        ? currentDay
+        : currentDay.clamp(0, totalDay);
     final showSiloSwitcher = (totalSiloCount ?? 1) > 1;
 
     return Container(
@@ -117,15 +121,17 @@ class FermentationProgressCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Progres Fermentasi',
-                style: TextStyle(
-                  color: isOverdue ? AppColors.warning : AppColors.success,
+                hasReachedTarget
+                    ? 'Periode fermentasi selesai'
+                    : 'Progres Fermentasi',
+                style: const TextStyle(
+                  color: AppColors.success,
                   fontWeight: FontWeight.w600,
                   fontSize: 13,
                 ),
               ),
               Text(
-                'Hari ke-$currentDay / $totalDay',
+                'Hari ke-$displayedDay / $totalDay',
                 style: const TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 13,
@@ -140,11 +146,20 @@ class FermentationProgressCard extends StatelessWidget {
               value: progress.clamp(0, 1),
               minHeight: 8,
               backgroundColor: AppColors.border,
-              valueColor: AlwaysStoppedAnimation(
-                isOverdue ? AppColors.warning : AppColors.primary,
-              ),
+              valueColor: const AlwaysStoppedAnimation(AppColors.primary),
             ),
           ),
+          if (hasReachedTarget && currentDay > totalDay) ...[
+            const SizedBox(height: 9),
+            Text(
+              'Monitoring lanjutan aktif • Hari ke-$currentDay',
+              style: const TextStyle(
+                color: AppColors.primary,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
           if (startDate != null && endDate != null) ...[
             const SizedBox(height: 14),
             Row(
@@ -172,22 +187,22 @@ class FermentationProgressCard extends StatelessWidget {
                 Icon(
                   Icons.flag_outlined,
                   size: 15,
-                  color: isOverdue
-                      ? AppColors.warning
+                  color: hasReachedTarget
+                      ? AppColors.primary
                       : AppColors.textSecondary,
                 ),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    isOverdue
-                        ? 'Target selesai ${_formatDate(endDate!, endDayName)} (terlambat)'
+                    hasReachedTarget
+                        ? 'Selesai ${_formatDate(endDate!, endDayName)}'
                         : 'Target selesai ${_formatDate(endDate!, endDayName)}',
                     style: TextStyle(
                       fontSize: 12,
-                      color: isOverdue
-                          ? AppColors.warning
+                      color: hasReachedTarget
+                          ? AppColors.primary
                           : AppColors.textSecondary,
-                      fontWeight: isOverdue
+                      fontWeight: hasReachedTarget
                           ? FontWeight.w600
                           : FontWeight.normal,
                     ),

@@ -6,11 +6,15 @@ import '../../../../core/constants/app_colors.dart';
 class FermentationDayTracker extends StatelessWidget {
   final int currentDay;
   final int totalDay;
+  final int? selectedDay;
+  final ValueChanged<int>? onDayTap;
 
   const FermentationDayTracker({
     super.key,
     required this.currentDay,
     required this.totalDay,
+    this.selectedDay,
+    this.onDayTap,
   });
 
   @override
@@ -42,6 +46,8 @@ class FermentationDayTracker extends StatelessWidget {
                 day: day,
                 isDone: day < currentDay,
                 isCurrent: day == currentDay,
+                isSelected: day == selectedDay,
+                onTap: onDayTap == null ? null : () => onDayTap!(day),
               );
             }),
           ),
@@ -55,32 +61,48 @@ class _DayCircle extends StatelessWidget {
   final int day;
   final bool isDone;
   final bool isCurrent;
+  final bool isSelected;
+  final VoidCallback? onTap;
 
   const _DayCircle({
     required this.day,
     required this.isDone,
     required this.isCurrent,
+    this.isSelected = false,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final bool isActive = isDone || isCurrent;
 
-    final circle = Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: isActive ? AppColors.primary : AppColors.background,
-        border: isActive ? null : Border.all(color: AppColors.border),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        '$day',
-        style: TextStyle(
-          color: isActive ? AppColors.white : AppColors.textSecondary,
-          fontWeight: FontWeight.w600,
-          fontSize: 13,
+    final circle = InkWell(
+      customBorder: const CircleBorder(),
+      onTap: onTap,
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: isSelected
+              ? AppColors.darkGreen
+              : isActive
+              ? AppColors.primary
+              : AppColors.background,
+          border: isActive || isSelected
+              ? null
+              : Border.all(color: AppColors.border),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          '$day',
+          style: TextStyle(
+            color: isActive || isSelected
+                ? AppColors.white
+                : AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+            fontSize: 13,
+          ),
         ),
       ),
     );
