@@ -7,6 +7,7 @@ import 'package:silasez_mobile/features/dashboard/presentation/widgets/sensor_hi
 
 void main() {
   testWidgets('timeline grafik dapat memilih hari ke-3', (tester) async {
+    final queries = <SensorChartQuery>[];
     await tester.binding.setSurfaceSize(const Size(390, 844));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -14,8 +15,7 @@ void main() {
       ProviderScope(
         overrides: [
           sensorChartProvider.overrideWith((ref, query) async {
-            expect(query.dayFrom, 1);
-            expect(query.dayTo, 21);
+            queries.add(query);
             return _fixture(
               selectedDay: query.selectedDay,
               dayFrom: query.dayFrom,
@@ -36,7 +36,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Semua Hari • 1–21'), findsOneWidget);
-    expect(find.byKey(const ValueKey('all-metrics-chart')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('combined-metrics-chart')),
+      findsOneWidget,
+    );
+    expect(queries.last.dayFrom, 1);
+    expect(queries.last.dayTo, 21);
     expect(
       tester
           .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Semua'))
@@ -46,8 +51,23 @@ void main() {
     await tester.tap(find.text('3'));
     await tester.pumpAndSettle();
 
+    expect(find.text('Hari 1–7 • Hari 3 dipilih'), findsOneWidget);
+    expect(queries.last.dayFrom, 1);
+    expect(queries.last.dayTo, 7);
+    expect(queries.last.selectedDay, 3);
+    expect(
+      find.byKey(const ValueKey('combined-metrics-chart')),
+      findsOneWidget,
+    );
     expect(find.text('Pembacaan Hari ke-3'), findsOneWidget);
     expect(find.text('Belum ada pembacaan pada hari ini.'), findsOneWidget);
+
+    await tester.tap(find.text('Lihat 1–21'));
+    await tester.pumpAndSettle();
+    expect(find.text('Semua Hari • 1–21'), findsOneWidget);
+    expect(queries.last.dayFrom, 1);
+    expect(queries.last.dayTo, 21);
+    expect(queries.last.selectedDay, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -83,7 +103,7 @@ void main() {
     await tester.tap(find.widgetWithText(ChoiceChip, 'Suhu'));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('all-metrics-chart')), findsNothing);
+    expect(find.byKey(const ValueKey('combined-metrics-chart')), findsNothing);
     expect(find.text('Semua Hari • 1–21'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -114,8 +134,8 @@ SensorChartEntity _fixture({
         selected: day == selectedDay,
       );
     }),
-    points: List.generate(21, (index) {
-      final day = index + 1;
+    points: List.generate(dayTo - dayFrom + 1, (index) {
+      final day = dayFrom + index;
       return SensorChartPointEntity(
         day: day,
         date: start.add(Duration(days: index)),
