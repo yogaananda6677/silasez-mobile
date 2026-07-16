@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,6 +107,59 @@ void main() {
 
     expect(find.byKey(const ValueKey('combined-metrics-chart')), findsNothing);
     expect(find.text('Semua Hari • 1–21'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('memilih hari mempertahankan grafik dan posisi scroll', (
+    tester,
+  ) async {
+    final selectionResponse = Completer<void>();
+    final scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
+    await tester.binding.setSurfaceSize(const Size(390, 600));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          sensorChartProvider.overrideWith((ref, query) async {
+            if (query.selectedDay != null) await selectionResponse.future;
+            return _fixture(
+              selectedDay: query.selectedDay,
+              dayFrom: query.dayFrom,
+              dayTo: query.dayTo,
+            );
+          }),
+        ],
+        child: MaterialApp(
+          home: Scaffold(
+            body: SingleChildScrollView(
+              controller: scrollController,
+              padding: const EdgeInsets.all(16),
+              child: const SensorHistoryChartCard(siloId: 'silo-test'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('3'), 120);
+    final offsetBeforeSelection = scrollController.offset;
+
+    await tester.tap(find.text('3'));
+    await tester.pump();
+
+    expect(
+      find.byKey(const ValueKey('combined-metrics-chart')),
+      findsOneWidget,
+    );
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(scrollController.offset, closeTo(offsetBeforeSelection, .1));
+
+    selectionResponse.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Pembacaan Hari ke-3'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
