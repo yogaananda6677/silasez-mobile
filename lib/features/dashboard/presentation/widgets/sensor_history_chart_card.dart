@@ -29,8 +29,9 @@ class SensorHistoryChartCard extends ConsumerStatefulWidget {
 
 class _SensorHistoryChartCardState
     extends ConsumerState<SensorHistoryChartCard> {
-  static const _dayFrom = 1;
-  static const _dayTo = 21;
+  static const _windowSize = 7;
+  int _dayFrom = 1;
+  int _dayTo = 21;
   int? _selectedDay;
   _Metric _metric = _Metric.all;
 
@@ -43,8 +44,19 @@ class _SensorHistoryChartCardState
   );
 
   void _selectDay(int day) {
+    final windowStart = ((day - 1) ~/ _windowSize) * _windowSize + 1;
     setState(() {
       _selectedDay = day;
+      _dayFrom = windowStart;
+      _dayTo = math.min(windowStart + _windowSize - 1, 21);
+    });
+  }
+
+  void _showAllDays() {
+    setState(() {
+      _selectedDay = null;
+      _dayFrom = 1;
+      _dayTo = 21;
     });
   }
 
@@ -105,26 +117,38 @@ class _SensorHistoryChartCardState
               }).toList(),
             ),
             const SizedBox(height: 16),
-            const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
+            Row(
               children: [
-                Icon(
+                const Icon(
                   Icons.calendar_view_month_outlined,
                   size: 18,
                   color: AppColors.primary,
                 ),
-                SizedBox(width: 7),
-                Text(
-                  'Semua Hari • 1–21',
-                  style: TextStyle(fontWeight: FontWeight.w600),
+                const SizedBox(width: 7),
+                Expanded(
+                  child: Text(
+                    _selectedDay == null
+                        ? 'Semua Hari • 1–21'
+                        : 'Hari $_dayFrom–$_dayTo • Hari $_selectedDay dipilih',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
                 ),
+                if (_selectedDay != null)
+                  TextButton(
+                    onPressed: _showAllDays,
+                    child: const Text('Lihat 1–21'),
+                  ),
               ],
             ),
             const SizedBox(height: 12),
             if (data.points.isEmpty)
               const SizedBox(height: 190, child: _EmptyChart())
             else if (_metric == _Metric.all)
-              _AllMetricsChart(points: data.points)
+              _CombinedMetricsChart(
+                points: data.points,
+                dayFrom: data.dayFrom,
+                dayTo: data.dayTo,
+              )
             else
               SizedBox(
                 height: 210,
@@ -169,10 +193,16 @@ class _SensorHistoryChartCardState
   };
 }
 
-class _AllMetricsChart extends StatelessWidget {
+class _CombinedMetricsChart extends StatelessWidget {
   final List<SensorChartPointEntity> points;
+  final int dayFrom;
+  final int dayTo;
 
-  const _AllMetricsChart({required this.points});
+  const _CombinedMetricsChart({
+    required this.points,
+    required this.dayFrom,
+    required this.dayTo,
+  });
 
   static const _metrics = [
     _Metric.temperature,
@@ -183,76 +213,48 @@ class _AllMetricsChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GridView.count(
-      key: const ValueKey('all-metrics-chart'),
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      mainAxisSpacing: 9,
-      crossAxisSpacing: 9,
-      childAspectRatio: 1.14,
-      children: [
-        for (final metric in _metrics)
-          Container(
-            padding: const EdgeInsets.fromLTRB(9, 9, 9, 5),
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: BoxDecoration(
-                        color: _metricColor(metric),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: FittedBox(
-                        alignment: Alignment.centerLeft,
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          _metricTitle(metric),
-                          maxLines: 1,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+    return Container(
+      key: const ValueKey('combined-metrics-chart'),
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 12,
+            runSpacing: 7,
+            children: [
+              for (final metric in _metrics)
+                _LegendItem(
+                  color: _metricColor(metric),
+                  label: _metricTitle(metric),
                 ),
-                const SizedBox(height: 4),
-                Expanded(
-                  child: CustomPaint(
-                    painter: _LineChartPainter(
-                      points: points,
-                      metric: metric,
-                      dayFrom: 1,
-                      dayTo: 21,
-                      compact: true,
-                    ),
-                    child: const SizedBox.expand(),
-                  ),
-                ),
-              ],
+            ],
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 220,
+            child: CustomPaint(
+              painter: _CombinedLineChartPainter(
+                points: points,
+                dayFrom: dayFrom,
+                dayTo: dayTo,
+              ),
+              child: const SizedBox.expand(),
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 
   static String _metricTitle(_Metric metric) => switch (metric) {
-    _Metric.temperature => 'Suhu (°C)',
-    _Metric.waterContent => 'Kadar Air (%)',
+    _Metric.temperature => 'Suhu',
+    _Metric.waterContent => 'Kadar Air',
     _Metric.ph => 'pH',
     _Metric.deltaGas => 'Delta Gas',
     _Metric.all => 'Semua',
@@ -267,19 +269,171 @@ class _AllMetricsChart extends StatelessWidget {
   };
 }
 
+class _LegendItem extends StatelessWidget {
+  final Color color;
+  final String label;
+
+  const _LegendItem({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 5),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w600),
+        ),
+      ],
+    );
+  }
+}
+
+class _CombinedLineChartPainter extends CustomPainter {
+  final List<SensorChartPointEntity> points;
+  final int dayFrom;
+  final int dayTo;
+
+  const _CombinedLineChartPainter({
+    required this.points,
+    required this.dayFrom,
+    required this.dayTo,
+  });
+
+  static const _metrics = [
+    _Metric.temperature,
+    _Metric.waterContent,
+    _Metric.ph,
+    _Metric.deltaGas,
+  ];
+
+  double _value(SensorChartPointEntity point, _Metric metric) =>
+      switch (metric) {
+        _Metric.temperature => point.temperatureAvg,
+        _Metric.waterContent => point.waterContentAvg,
+        _Metric.ph => point.phAvg,
+        _Metric.deltaGas => point.deltaGasAvg,
+        _Metric.all => point.temperatureAvg,
+      };
+
+  Color _color(_Metric metric) => switch (metric) {
+    _Metric.temperature => AppColors.warning,
+    _Metric.waterContent => AppColors.secondary,
+    _Metric.ph => AppColors.darkGreen,
+    _Metric.deltaGas => AppColors.error,
+    _Metric.all => AppColors.primary,
+  };
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const left = 10.0;
+    const right = 10.0;
+    const top = 10.0;
+    const bottom = 26.0;
+    final width = size.width - left - right;
+    final height = size.height - top - bottom;
+    final labelPainter = TextPainter(textDirection: TextDirection.ltr);
+    final gridPaint = Paint()
+      ..color = AppColors.border
+      ..strokeWidth = 1;
+
+    for (var i = 0; i <= 4; i++) {
+      final y = top + height * i / 4;
+      canvas.drawLine(Offset(left, y), Offset(left + width, y), gridPaint);
+    }
+
+    double xFor(int day) {
+      final ratio = dayTo == dayFrom ? .5 : (day - dayFrom) / (dayTo - dayFrom);
+      return left + width * ratio;
+    }
+
+    for (final metric in _metrics) {
+      final values = points.map((point) => _value(point, metric)).toList();
+      var minimum = values.reduce(math.min);
+      var maximum = values.reduce(math.max);
+      if ((maximum - minimum).abs() < .001) {
+        minimum -= 1;
+        maximum += 1;
+      }
+
+      double yFor(SensorChartPointEntity point) {
+        final normalized =
+            (_value(point, metric) - minimum) / (maximum - minimum);
+        return top + height * (1 - normalized);
+      }
+
+      final path = Path();
+      for (var index = 0; index < points.length; index++) {
+        final point = points[index];
+        final offset = Offset(xFor(point.day), yFor(point));
+        if (index == 0) {
+          path.moveTo(offset.dx, offset.dy);
+        } else {
+          path.lineTo(offset.dx, offset.dy);
+        }
+      }
+      final color = _color(metric);
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..strokeWidth = 2.4
+          ..style = PaintingStyle.stroke
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
+      for (final point in points) {
+        canvas.drawCircle(
+          Offset(xFor(point.day), yFor(point)),
+          2.5,
+          Paint()..color = color,
+        );
+      }
+    }
+
+    for (final point in points) {
+      final showLabel =
+          points.length <= 7 ||
+          point.day == dayFrom ||
+          point.day == dayTo ||
+          point.day % 5 == 0;
+      if (!showLabel) continue;
+      labelPainter.text = TextSpan(
+        text: 'H${point.day}',
+        style: const TextStyle(fontSize: 9, color: AppColors.textSecondary),
+      );
+      labelPainter.layout();
+      labelPainter.paint(
+        canvas,
+        Offset(xFor(point.day) - labelPainter.width / 2, top + height + 7),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CombinedLineChartPainter oldDelegate) =>
+      oldDelegate.points != points ||
+      oldDelegate.dayFrom != dayFrom ||
+      oldDelegate.dayTo != dayTo;
+}
+
 class _LineChartPainter extends CustomPainter {
   final List<SensorChartPointEntity> points;
   final _Metric metric;
   final int dayFrom;
   final int dayTo;
-  final bool compact;
 
   const _LineChartPainter({
     required this.points,
     required this.metric,
     required this.dayFrom,
     required this.dayTo,
-    this.compact = false,
   });
 
   double _value(SensorChartPointEntity point) => switch (metric) {
@@ -300,10 +454,10 @@ class _LineChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final left = compact ? 4.0 : 42.0;
-    final right = compact ? 4.0 : 10.0;
+    const left = 42.0;
+    const right = 10.0;
     const top = 12.0;
-    final bottom = compact ? 18.0 : 28.0;
+    const bottom = 28.0;
     final width = size.width - left - right;
     final height = size.height - top - bottom;
     final values = points.map(_value).toList();
@@ -324,15 +478,13 @@ class _LineChartPainter extends CustomPainter {
     for (var i = 0; i <= 3; i++) {
       final y = top + height * i / 3;
       canvas.drawLine(Offset(left, y), Offset(left + width, y), gridPaint);
-      if (!compact) {
-        final value = maxValue - (maxValue - minValue) * i / 3;
-        labelPainter.text = TextSpan(
-          text: value.toStringAsFixed(metric == _Metric.ph ? 1 : 0),
-          style: const TextStyle(fontSize: 9, color: AppColors.textSecondary),
-        );
-        labelPainter.layout();
-        labelPainter.paint(canvas, Offset(2, y - labelPainter.height / 2));
-      }
+      final value = maxValue - (maxValue - minValue) * i / 3;
+      labelPainter.text = TextSpan(
+        text: value.toStringAsFixed(metric == _Metric.ph ? 1 : 0),
+        style: const TextStyle(fontSize: 9, color: AppColors.textSecondary),
+      );
+      labelPainter.layout();
+      labelPainter.paint(canvas, Offset(2, y - labelPainter.height / 2));
     }
 
     Offset offset(SensorChartPointEntity point) {
@@ -363,20 +515,16 @@ class _LineChartPainter extends CustomPainter {
 
     for (final point in points) {
       final current = offset(point);
-      canvas.drawCircle(current, compact ? 2 : 3.5, Paint()..color = _color);
-      final showLabel = compact
-          ? point.day == dayFrom || point.day == dayTo
-          : points.length <= 7 ||
-                point.day == dayFrom ||
-                point.day == dayTo ||
-                point.day % 5 == 0;
+      canvas.drawCircle(current, 3.5, Paint()..color = _color);
+      final showLabel =
+          points.length <= 7 ||
+          point.day == dayFrom ||
+          point.day == dayTo ||
+          point.day % 5 == 0;
       if (showLabel) {
         labelPainter.text = TextSpan(
           text: 'H${point.day}',
-          style: TextStyle(
-            fontSize: compact ? 7 : 9,
-            color: AppColors.textSecondary,
-          ),
+          style: const TextStyle(fontSize: 9, color: AppColors.textSecondary),
         );
         labelPainter.layout();
         labelPainter.paint(
@@ -392,8 +540,7 @@ class _LineChartPainter extends CustomPainter {
       oldDelegate.points != points ||
       oldDelegate.metric != metric ||
       oldDelegate.dayFrom != dayFrom ||
-      oldDelegate.dayTo != dayTo ||
-      oldDelegate.compact != compact;
+      oldDelegate.dayTo != dayTo;
 }
 
 class _AnalysisPanel extends StatelessWidget {
