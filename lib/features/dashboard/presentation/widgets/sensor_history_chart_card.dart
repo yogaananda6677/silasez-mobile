@@ -8,7 +8,7 @@ import '../../domain/entities/sensor_chart_entity.dart';
 import '../providers/dashboard_providers.dart';
 import 'fermentation_day_tracker.dart';
 
-enum _Metric { temperature, waterContent, ph, deltaGas }
+enum _Metric { all, temperature, waterContent, ph, deltaGas }
 
 class SensorHistoryChartCard extends ConsumerStatefulWidget {
   final String siloId;
@@ -29,11 +29,10 @@ class SensorHistoryChartCard extends ConsumerStatefulWidget {
 
 class _SensorHistoryChartCardState
     extends ConsumerState<SensorHistoryChartCard> {
-  static const _windowSize = 7;
-  int _dayFrom = 1;
-  int _dayTo = 7;
+  static const _dayFrom = 1;
+  static const _dayTo = 21;
   int? _selectedDay;
-  _Metric _metric = _Metric.temperature;
+  _Metric _metric = _Metric.all;
 
   SensorChartQuery get _query => (
     siloId: widget.siloId,
@@ -44,20 +43,8 @@ class _SensorHistoryChartCardState
   );
 
   void _selectDay(int day) {
-    final windowStart = ((day - 1) ~/ _windowSize) * _windowSize + 1;
     setState(() {
       _selectedDay = day;
-      _dayFrom = windowStart;
-      _dayTo = math.min(windowStart + _windowSize - 1, 21);
-    });
-  }
-
-  void _changeWindow(int direction) {
-    final start = (_dayFrom + direction * _windowSize).clamp(1, 21);
-    setState(() {
-      _dayFrom = start;
-      _dayTo = math.min(start + _windowSize - 1, 21);
-      _selectedDay = null;
     });
   }
 
@@ -118,39 +105,39 @@ class _SensorHistoryChartCardState
               }).toList(),
             ),
             const SizedBox(height: 16),
-            Row(
+            const Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                IconButton(
-                  onPressed: _dayFrom > 1 ? () => _changeWindow(-1) : null,
-                  icon: const Icon(Icons.chevron_left_rounded),
+                Icon(
+                  Icons.calendar_view_month_outlined,
+                  size: 18,
+                  color: AppColors.primary,
                 ),
-                Expanded(
-                  child: Text(
-                    'Hari $_dayFrom–$_dayTo',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                IconButton(
-                  onPressed: _dayTo < 21 ? () => _changeWindow(1) : null,
-                  icon: const Icon(Icons.chevron_right_rounded),
+                SizedBox(width: 7),
+                Text(
+                  'Semua Hari • 1–21',
+                  style: TextStyle(fontWeight: FontWeight.w600),
                 ),
               ],
             ),
-            SizedBox(
-              height: 190,
-              child: data.points.isEmpty
-                  ? const _EmptyChart()
-                  : CustomPaint(
-                      painter: _LineChartPainter(
-                        points: data.points,
-                        metric: _metric,
-                        dayFrom: data.dayFrom,
-                        dayTo: data.dayTo,
-                      ),
-                      child: const SizedBox.expand(),
-                    ),
-            ),
+            const SizedBox(height: 12),
+            if (data.points.isEmpty)
+              const SizedBox(height: 190, child: _EmptyChart())
+            else if (_metric == _Metric.all)
+              _AllMetricsChart(points: data.points)
+            else
+              SizedBox(
+                height: 210,
+                child: CustomPaint(
+                  painter: _LineChartPainter(
+                    points: data.points,
+                    metric: _metric,
+                    dayFrom: data.dayFrom,
+                    dayTo: data.dayTo,
+                  ),
+                  child: const SizedBox.expand(),
+                ),
+              ),
             const SizedBox(height: 12),
             FermentationDayTracker(
               currentDay: data.currentDay.clamp(1, 21),
@@ -174,10 +161,109 @@ class _SensorHistoryChartCardState
   }
 
   static String _metricLabel(_Metric metric) => switch (metric) {
+    _Metric.all => 'Semua',
     _Metric.temperature => 'Suhu',
     _Metric.waterContent => 'Kadar Air',
     _Metric.ph => 'pH',
     _Metric.deltaGas => 'Delta Gas',
+  };
+}
+
+class _AllMetricsChart extends StatelessWidget {
+  final List<SensorChartPointEntity> points;
+
+  const _AllMetricsChart({required this.points});
+
+  static const _metrics = [
+    _Metric.temperature,
+    _Metric.waterContent,
+    _Metric.ph,
+    _Metric.deltaGas,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      key: const ValueKey('all-metrics-chart'),
+      crossAxisCount: 2,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      mainAxisSpacing: 9,
+      crossAxisSpacing: 9,
+      childAspectRatio: 1.14,
+      children: [
+        for (final metric in _metrics)
+          Container(
+            padding: const EdgeInsets.fromLTRB(9, 9, 9, 5),
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: BoxDecoration(
+                        color: _metricColor(metric),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: FittedBox(
+                        alignment: Alignment.centerLeft,
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          _metricTitle(metric),
+                          maxLines: 1,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 4),
+                Expanded(
+                  child: CustomPaint(
+                    painter: _LineChartPainter(
+                      points: points,
+                      metric: metric,
+                      dayFrom: 1,
+                      dayTo: 21,
+                      compact: true,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  static String _metricTitle(_Metric metric) => switch (metric) {
+    _Metric.temperature => 'Suhu (°C)',
+    _Metric.waterContent => 'Kadar Air (%)',
+    _Metric.ph => 'pH',
+    _Metric.deltaGas => 'Delta Gas',
+    _Metric.all => 'Semua',
+  };
+
+  static Color _metricColor(_Metric metric) => switch (metric) {
+    _Metric.temperature => AppColors.warning,
+    _Metric.waterContent => AppColors.secondary,
+    _Metric.ph => AppColors.darkGreen,
+    _Metric.deltaGas => AppColors.error,
+    _Metric.all => AppColors.primary,
   };
 }
 
@@ -186,15 +272,18 @@ class _LineChartPainter extends CustomPainter {
   final _Metric metric;
   final int dayFrom;
   final int dayTo;
+  final bool compact;
 
   const _LineChartPainter({
     required this.points,
     required this.metric,
     required this.dayFrom,
     required this.dayTo,
+    this.compact = false,
   });
 
   double _value(SensorChartPointEntity point) => switch (metric) {
+    _Metric.all => point.temperatureAvg,
     _Metric.temperature => point.temperatureAvg,
     _Metric.waterContent => point.waterContentAvg,
     _Metric.ph => point.phAvg,
@@ -202,6 +291,7 @@ class _LineChartPainter extends CustomPainter {
   };
 
   Color get _color => switch (metric) {
+    _Metric.all => AppColors.primary,
     _Metric.temperature => AppColors.warning,
     _Metric.waterContent => AppColors.secondary,
     _Metric.ph => AppColors.darkGreen,
@@ -210,10 +300,10 @@ class _LineChartPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const left = 42.0;
-    const right = 10.0;
+    final left = compact ? 4.0 : 42.0;
+    final right = compact ? 4.0 : 10.0;
     const top = 12.0;
-    const bottom = 28.0;
+    final bottom = compact ? 18.0 : 28.0;
     final width = size.width - left - right;
     final height = size.height - top - bottom;
     final values = points.map(_value).toList();
@@ -234,13 +324,15 @@ class _LineChartPainter extends CustomPainter {
     for (var i = 0; i <= 3; i++) {
       final y = top + height * i / 3;
       canvas.drawLine(Offset(left, y), Offset(left + width, y), gridPaint);
-      final value = maxValue - (maxValue - minValue) * i / 3;
-      labelPainter.text = TextSpan(
-        text: value.toStringAsFixed(metric == _Metric.ph ? 1 : 0),
-        style: const TextStyle(fontSize: 9, color: AppColors.textSecondary),
-      );
-      labelPainter.layout();
-      labelPainter.paint(canvas, Offset(2, y - labelPainter.height / 2));
+      if (!compact) {
+        final value = maxValue - (maxValue - minValue) * i / 3;
+        labelPainter.text = TextSpan(
+          text: value.toStringAsFixed(metric == _Metric.ph ? 1 : 0),
+          style: const TextStyle(fontSize: 9, color: AppColors.textSecondary),
+        );
+        labelPainter.layout();
+        labelPainter.paint(canvas, Offset(2, y - labelPainter.height / 2));
+      }
     }
 
     Offset offset(SensorChartPointEntity point) {
@@ -271,22 +363,37 @@ class _LineChartPainter extends CustomPainter {
 
     for (final point in points) {
       final current = offset(point);
-      canvas.drawCircle(current, 4, Paint()..color = _color);
-      labelPainter.text = TextSpan(
-        text: 'H${point.day}',
-        style: const TextStyle(fontSize: 9, color: AppColors.textSecondary),
-      );
-      labelPainter.layout();
-      labelPainter.paint(
-        canvas,
-        Offset(current.dx - labelPainter.width / 2, top + height + 8),
-      );
+      canvas.drawCircle(current, compact ? 2 : 3.5, Paint()..color = _color);
+      final showLabel = compact
+          ? point.day == dayFrom || point.day == dayTo
+          : points.length <= 7 ||
+                point.day == dayFrom ||
+                point.day == dayTo ||
+                point.day % 5 == 0;
+      if (showLabel) {
+        labelPainter.text = TextSpan(
+          text: 'H${point.day}',
+          style: TextStyle(
+            fontSize: compact ? 7 : 9,
+            color: AppColors.textSecondary,
+          ),
+        );
+        labelPainter.layout();
+        labelPainter.paint(
+          canvas,
+          Offset(current.dx - labelPainter.width / 2, top + height + 6),
+        );
+      }
     }
   }
 
   @override
   bool shouldRepaint(covariant _LineChartPainter oldDelegate) =>
-      oldDelegate.points != points || oldDelegate.metric != metric;
+      oldDelegate.points != points ||
+      oldDelegate.metric != metric ||
+      oldDelegate.dayFrom != dayFrom ||
+      oldDelegate.dayTo != dayTo ||
+      oldDelegate.compact != compact;
 }
 
 class _AnalysisPanel extends StatelessWidget {
@@ -299,6 +406,7 @@ class _AnalysisPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final attention = analysis.status == 'perlu_perhatian';
     final trend = switch (metric) {
+      _Metric.all => null,
       _Metric.temperature => analysis.temperatureTrend,
       _Metric.waterContent => analysis.waterContentTrend,
       _Metric.ph => analysis.phTrend,
@@ -326,7 +434,9 @@ class _AnalysisPanel extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Analisis • Tren ${_trendLabel(trend)}',
+                  metric == _Metric.all
+                      ? 'Analisis keseluruhan'
+                      : 'Analisis • Tren ${_trendLabel(trend!)}',
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),

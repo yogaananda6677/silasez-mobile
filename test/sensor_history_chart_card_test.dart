@@ -14,6 +14,8 @@ void main() {
       ProviderScope(
         overrides: [
           sensorChartProvider.overrideWith((ref, query) async {
+            expect(query.dayFrom, 1);
+            expect(query.dayTo, 21);
             return _fixture(
               selectedDay: query.selectedDay,
               dayFrom: query.dayFrom,
@@ -33,7 +35,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Hari 1–7'), findsOneWidget);
+    expect(find.text('Semua Hari • 1–21'), findsOneWidget);
+    expect(find.byKey(const ValueKey('all-metrics-chart')), findsOneWidget);
+    expect(
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Semua'))
+          .selected,
+      isTrue,
+    );
     await tester.tap(find.text('3'));
     await tester.pumpAndSettle();
 
@@ -42,7 +51,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('rentang terakhir grafik tetap menampilkan tujuh hari', (
+  testWidgets('filter parameter tetap tersedia dari tampilan semua', (
     tester,
   ) async {
     await tester.binding.setSurfaceSize(const Size(390, 844));
@@ -71,17 +80,20 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.chevron_right_rounded));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byIcon(Icons.chevron_right_rounded));
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Suhu'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Hari 15–21'), findsOneWidget);
+    expect(find.byKey(const ValueKey('all-metrics-chart')), findsNothing);
+    expect(find.text('Semua Hari • 1–21'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
 
-SensorChartEntity _fixture({int? selectedDay, int dayFrom = 1, int dayTo = 7}) {
+SensorChartEntity _fixture({
+  int? selectedDay,
+  int dayFrom = 1,
+  int dayTo = 21,
+}) {
   final start = DateTime(2026, 6, 22);
   return SensorChartEntity(
     siloId: 'silo-test',
@@ -102,7 +114,27 @@ SensorChartEntity _fixture({int? selectedDay, int dayFrom = 1, int dayTo = 7}) {
         selected: day == selectedDay,
       );
     }),
-    points: const [],
+    points: List.generate(21, (index) {
+      final day = index + 1;
+      return SensorChartPointEntity(
+        day: day,
+        date: start.add(Duration(days: index)),
+        readingCount: 2,
+        temperatureAvg: 30 - day * .15,
+        temperatureMin: 29 - day * .15,
+        temperatureMax: 31 - day * .15,
+        waterContentAvg: 92 - day * .35,
+        waterContentMin: 91 - day * .35,
+        waterContentMax: 93 - day * .35,
+        phAvg: 7.8 - day * .18,
+        phMin: 7.7 - day * .18,
+        phMax: 7.9 - day * .18,
+        deltaGasAvg: 140 + day * 10,
+        deltaGasMin: 135 + day * 10,
+        deltaGasMax: 145 + day * 10,
+        classification: 'Berlangsung',
+      );
+    }),
     selectedDayReadings: const [],
     analysis: const SensorChartAnalysisEntity(
       status: 'belum_ada_data',
