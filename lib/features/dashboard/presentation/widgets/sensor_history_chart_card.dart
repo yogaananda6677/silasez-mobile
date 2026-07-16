@@ -34,6 +34,19 @@ class _SensorHistoryChartCardState
   int _dayTo = 21;
   int? _selectedDay;
   _Metric _metric = _Metric.all;
+  SensorChartEntity? _lastData;
+
+  @override
+  void didUpdateWidget(covariant SensorHistoryChartCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.siloId != widget.siloId ||
+        oldWidget.fermentationCycleId != widget.fermentationCycleId) {
+      _lastData = null;
+      _selectedDay = null;
+      _dayFrom = 1;
+      _dayTo = 21;
+    }
+  }
 
   SensorChartQuery get _query => (
     siloId: widget.siloId,
@@ -63,6 +76,10 @@ class _SensorHistoryChartCardState
   @override
   Widget build(BuildContext context) {
     final chart = ref.watch(sensorChartProvider(_query));
+    final freshData = chart.asData?.value;
+    if (freshData != null) _lastData = freshData;
+    final displayData = freshData ?? (chart.isLoading ? _lastData : null);
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -71,116 +88,133 @@ class _SensorHistoryChartCardState
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.border),
       ),
-      child: chart.when(
-        loading: () => const SizedBox(
-          height: 220,
-          child: Center(child: CircularProgressIndicator()),
-        ),
-        error: (error, _) => _ChartError(
-          message: '$error',
-          onRetry: () => ref.invalidate(sensorChartProvider(_query)),
-        ),
-        data: (data) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: displayData != null
+          ? Stack(
+              children: [
+                _buildChartContent(context, displayData),
+                if (chart.isLoading)
+                  const Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: LinearProgressIndicator(minHeight: 2),
+                  ),
+              ],
+            )
+          : chart.when(
+              loading: () => const SizedBox(
+                height: 220,
+                child: Center(child: CircularProgressIndicator()),
+              ),
+              error: (error, _) => _ChartError(
+                message: '$error',
+                onRetry: () => ref.invalidate(sensorChartProvider(_query)),
+              ),
+              data: (data) => _buildChartContent(context, data),
+            ),
+    );
+  }
+
+  Widget _buildChartContent(BuildContext context, SensorChartEntity data) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.title,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Muat ulang',
-                  onPressed: () => ref.invalidate(sensorChartProvider(_query)),
-                  icon: const Icon(Icons.refresh_rounded),
-                ),
-              ],
-            ),
-            const Text(
-              'Pilih parameter dan tekan hari untuk melihat detail pembacaan.',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 7,
-              runSpacing: 7,
-              children: _Metric.values.map((metric) {
-                return ChoiceChip(
-                  label: Text(_metricLabel(metric)),
-                  selected: _metric == metric,
-                  onSelected: (_) => setState(() => _metric = metric),
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                const Icon(
-                  Icons.calendar_view_month_outlined,
-                  size: 18,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 7),
-                Expanded(
-                  child: Text(
-                    _selectedDay == null
-                        ? 'Semua Hari • 1–21'
-                        : 'Hari $_dayFrom–$_dayTo • Hari $_selectedDay dipilih',
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                if (_selectedDay != null)
-                  TextButton(
-                    onPressed: _showAllDays,
-                    child: const Text('Lihat 1–21'),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            if (data.points.isEmpty)
-              const SizedBox(height: 190, child: _EmptyChart())
-            else if (_metric == _Metric.all)
-              _CombinedMetricsChart(
-                points: data.points,
-                dayFrom: data.dayFrom,
-                dayTo: data.dayTo,
-              )
-            else
-              SizedBox(
-                height: 210,
-                child: CustomPaint(
-                  painter: _LineChartPainter(
-                    points: data.points,
-                    metric: _metric,
-                    dayFrom: data.dayFrom,
-                    dayTo: data.dayTo,
-                  ),
-                  child: const SizedBox.expand(),
-                ),
+            Expanded(
+              child: Text(
+                widget.title,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
               ),
-            const SizedBox(height: 12),
-            FermentationDayTracker(
-              currentDay: data.currentDay.clamp(1, 21),
-              totalDay: 21,
-              selectedDay: data.selectedDay,
-              onDayTap: _selectDay,
             ),
-            const SizedBox(height: 14),
-            _AnalysisPanel(analysis: data.analysis, metric: _metric),
-            if (data.selectedDay != null) ...[
-              const SizedBox(height: 14),
-              _SelectedDayPanel(
-                day: data.selectedDay!,
-                readings: data.selectedDayReadings,
-              ),
-            ],
+            IconButton(
+              tooltip: 'Muat ulang',
+              onPressed: () => ref.invalidate(sensorChartProvider(_query)),
+              icon: const Icon(Icons.refresh_rounded),
+            ),
           ],
         ),
-      ),
+        const Text(
+          'Pilih parameter dan tekan hari untuk melihat detail pembacaan.',
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        ),
+        const SizedBox(height: 14),
+        Wrap(
+          spacing: 7,
+          runSpacing: 7,
+          children: _Metric.values.map((metric) {
+            return ChoiceChip(
+              label: Text(_metricLabel(metric)),
+              selected: _metric == metric,
+              onSelected: (_) => setState(() => _metric = metric),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            const Icon(
+              Icons.calendar_view_month_outlined,
+              size: 18,
+              color: AppColors.primary,
+            ),
+            const SizedBox(width: 7),
+            Expanded(
+              child: Text(
+                _selectedDay == null
+                    ? 'Semua Hari • 1–21'
+                    : 'Hari $_dayFrom–$_dayTo • Hari $_selectedDay dipilih',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+              ),
+            ),
+            if (_selectedDay != null)
+              TextButton(
+                onPressed: _showAllDays,
+                child: const Text('Lihat 1–21'),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (data.points.isEmpty)
+          const SizedBox(height: 190, child: _EmptyChart())
+        else if (_metric == _Metric.all)
+          _CombinedMetricsChart(
+            points: data.points,
+            dayFrom: data.dayFrom,
+            dayTo: data.dayTo,
+          )
+        else
+          SizedBox(
+            height: 210,
+            child: CustomPaint(
+              painter: _LineChartPainter(
+                points: data.points,
+                metric: _metric,
+                dayFrom: data.dayFrom,
+                dayTo: data.dayTo,
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        const SizedBox(height: 12),
+        FermentationDayTracker(
+          currentDay: data.currentDay.clamp(1, 21),
+          totalDay: 21,
+          selectedDay: _selectedDay,
+          onDayTap: _selectDay,
+        ),
+        const SizedBox(height: 14),
+        _AnalysisPanel(analysis: data.analysis, metric: _metric),
+        if (data.selectedDay != null) ...[
+          const SizedBox(height: 14),
+          _SelectedDayPanel(
+            day: data.selectedDay!,
+            readings: data.selectedDayReadings,
+          ),
+        ],
+      ],
     );
   }
 
@@ -398,11 +432,13 @@ class _CombinedLineChartPainter extends CustomPainter {
     }
 
     for (final point in points) {
+      final fullRangeLastDay = dayFrom == 1 && dayTo == 21 && point.day == 21;
       final showLabel =
-          points.length <= 7 ||
-          point.day == dayFrom ||
-          point.day == dayTo ||
-          point.day % 5 == 0;
+          !fullRangeLastDay &&
+          (points.length <= 7 ||
+              point.day == dayFrom ||
+              point.day == dayTo ||
+              point.day % 5 == 0);
       if (!showLabel) continue;
       labelPainter.text = TextSpan(
         text: 'H${point.day}',
@@ -516,11 +552,13 @@ class _LineChartPainter extends CustomPainter {
     for (final point in points) {
       final current = offset(point);
       canvas.drawCircle(current, 3.5, Paint()..color = _color);
+      final fullRangeLastDay = dayFrom == 1 && dayTo == 21 && point.day == 21;
       final showLabel =
-          points.length <= 7 ||
-          point.day == dayFrom ||
-          point.day == dayTo ||
-          point.day % 5 == 0;
+          !fullRangeLastDay &&
+          (points.length <= 7 ||
+              point.day == dayFrom ||
+              point.day == dayTo ||
+              point.day % 5 == 0);
       if (showLabel) {
         labelPainter.text = TextSpan(
           text: 'H${point.day}',
