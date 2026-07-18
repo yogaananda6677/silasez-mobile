@@ -97,37 +97,24 @@ class _PeternakDashboardPageState extends ConsumerState<PeternakDashboardPage> {
             return ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                if (summary.isMonitoringPhase)
-                  Card(
-                    child: ListTile(
-                      leading: const CircleAvatar(
-                        child: Icon(Icons.monitor_heart_outlined),
-                      ),
-                      title: Text('${summary.siloName} • Fase Monitoring'),
-                      subtitle: const Text(
-                        'Periode fermentasi 21 hari telah selesai. Data sensor tetap dipantau tanpa output klasifikasi.',
-                      ),
-                    ),
-                  )
-                else
-                  FermentationProgressCard(
-                    greetingName: firstName,
-                    siloName: summary.siloName,
-                    peternakanName: summary.peternakanName,
-                    currentDay: summary.currentDay,
-                    totalDay: summary.totalDay,
-                    startDate: summary.startDate,
-                    endDate: summary.endDate,
-                    startDayName: summary.startDayName,
-                    endDayName: summary.endDayName,
-                    isOverdue: summary.isOverdue,
-                    totalSiloCount: summary.allSilos.length,
-                    onTapSwitchSilo: () => showSiloSwitcherSheet(
-                      context: context,
-                      peternakanId: summary.peternakanId,
-                      silos: summary.allSilos,
-                    ),
+                FermentationProgressCard(
+                  greetingName: firstName,
+                  siloName: summary.siloName,
+                  peternakanName: summary.peternakanName,
+                  currentDay: summary.currentDay,
+                  totalDay: summary.totalDay,
+                  startDate: summary.startDate,
+                  endDate: summary.endDate,
+                  startDayName: summary.startDayName,
+                  endDayName: summary.endDayName,
+                  isOverdue: summary.isOverdue,
+                  totalSiloCount: summary.allSilos.length,
+                  onTapSwitchSilo: () => showSiloSwitcherSheet(
+                    context: context,
+                    peternakanId: summary.peternakanId,
+                    silos: summary.allSilos,
                   ),
+                ),
                 const SizedBox(height: 16),
                 if (summary.hasActiveFermentation) ...[
                   StatusBannerCard(
