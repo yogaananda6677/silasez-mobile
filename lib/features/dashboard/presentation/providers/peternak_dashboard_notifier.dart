@@ -9,6 +9,7 @@ import 'dashboard_providers.dart';
 class PeternakDashboardNotifier
     extends StateNotifier<RequestState<FermentationSummaryEntity>> {
   final Ref _ref;
+  bool _isSilentRefreshRunning = false;
 
   PeternakDashboardNotifier(this._ref) : super(const RequestInitial()) {
     load();
@@ -28,6 +29,24 @@ class PeternakDashboardNotifier
   }
 
   Future<void> refresh() => load();
+
+  /// Polling dashboard tanpa mengganti seluruh konten dengan loading state.
+  /// Data lama tetap terlihat sampai pembacaan terbaru berhasil diterima.
+  Future<void> refreshSilently() async {
+    if (_isSilentRefreshRunning) return;
+    _isSilentRefreshRunning = true;
+    try {
+      final summary = await _ref
+          .read(dashboardRepositoryProvider)
+          .getFermentationSummary();
+      state = RequestSuccess(summary);
+    } catch (_) {
+      // Refresh latar belakang tidak boleh menghilangkan data terakhir yang
+      // masih valid. Pull-to-refresh tetap tersedia untuk retry eksplisit.
+    } finally {
+      _isSilentRefreshRunning = false;
+    }
+  }
 
   /// Mulai siklus fermentasi baru di [siloId], lalu refresh dashboard
   /// supaya progress card langsung nampilin data yang baru dibuat.

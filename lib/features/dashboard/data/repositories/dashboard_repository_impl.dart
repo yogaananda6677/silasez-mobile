@@ -150,6 +150,10 @@ class DashboardRepositoryImpl implements DashboardRepository {
       );
     }
 
+    final isMonitoringPhase =
+        latestReading?.phase == 'monitoring' ||
+        activeCycle.currentDay > activeCycle.plannedDurationDays;
+
     return FermentationSummaryEntity(
       peternakanId: peternakanId,
       peternakanName: peternakanName,
@@ -165,11 +169,11 @@ class DashboardRepositoryImpl implements DashboardRepository {
       startDayName: activeCycle.startDayName,
       endDayName: activeCycle.endDayName,
       isOverdue: activeCycle.isOverdue,
-      fermentationStatus: activeCycle.isOverdue
+      fermentationStatus: isMonitoringPhase
           ? 'PERIODE FERMENTASI 21 HARI SELESAI'
           : 'FERMENTASI BERJALAN BAIK',
       isLiveMonitoringActive: latestReading != null,
-      isMonitoringPhase: false,
+      isMonitoringPhase: isMonitoringPhase,
       sensors: sensors,
     );
   }
