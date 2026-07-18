@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -19,11 +21,35 @@ import '../widgets/status_banner_card.dart';
 
 /// Dashboard untuk role `peternak` (& `pakar`), sesuai desain referensi
 /// "Halo, Wildan!".
-class PeternakDashboardPage extends ConsumerWidget {
+class PeternakDashboardPage extends ConsumerStatefulWidget {
   const PeternakDashboardPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<PeternakDashboardPage> createState() =>
+      _PeternakDashboardPageState();
+}
+
+class _PeternakDashboardPageState extends ConsumerState<PeternakDashboardPage> {
+  Timer? _sensorPollingTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _sensorPollingTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (mounted) {
+        ref.read(peternakDashboardNotifierProvider.notifier).refreshSilently();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _sensorPollingTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final state = ref.watch(peternakDashboardNotifierProvider);
     final sessionState = ref.watch(sessionNotifierProvider);
 
